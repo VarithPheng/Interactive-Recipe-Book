@@ -182,3 +182,29 @@ export function ShoppingListSkeleton() {
     </section>
   )
 }
+
+export const PLANNER_GRID_CLASSES = 'mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3'
+
+// Meal planner: static heading and intro, then toolbar and seven day cards while the recipes load.
+export function MealPlanSkeleton() {
+  return (
+    <section aria-busy="true" aria-label="Loading meal plan">
+      <h1 className={heading}>Meal planner</h1>
+      <p className="mt-2 text-muted-foreground">Plan your week. Saved on this device.</p>
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Skeleton className="h-8 w-52" />
+        <Skeleton className="h-8 w-24" />
+      </div>
+      <Skeleton className="mt-4 h-5 w-48" />
+      <div className={PLANNER_GRID_CLASSES}>
+        {Array.from({ length: 7 }, (_, i) => (
+          <div key={i} className="flex flex-col gap-3 rounded-lg border border-border p-4">
+            <Skeleton className="h-7 w-28" />
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-8 w-full" />
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
