@@ -48,7 +48,7 @@ export function Footer() {
               Recipe Book
             </span>
             <a
-              href="https://github.com"
+              href="https://github.com/VarithPheng/Interactive-Recipe-Book"
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground/60 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 rounded-full p-1"
