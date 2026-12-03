@@ -5,6 +5,7 @@ import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Toaster } from '@/components/ui/sonner'
 import { Navbar } from './Navbar'
+import { Footer } from './Footer'
 
 export function Layout() {
   const { pathname } = useLocation()
@@ -23,7 +24,7 @@ export function Layout() {
   }, [pathname, navigationType])
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh flex flex-col bg-background text-foreground">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:ring-3 focus:ring-ring/50"
@@ -31,12 +32,13 @@ export function Layout() {
         Skip to content
       </a>
       <Navbar />
-      <main ref={mainRef} id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8 outline-none sm:px-6">
+      <main ref={mainRef} id="main" tabIndex={-1} className="flex-1 mx-auto w-full max-w-6xl px-4 py-8 outline-none sm:px-6">
         {/* Safety net only: each lazy route has its own layout-matched skeleton in App.tsx. */}
         <Suspense fallback={null}>
           <Outlet />
         </Suspense>
       </main>
+      <Footer />
       <Toaster theme="light" position="bottom-center" />
     </div>
   )
