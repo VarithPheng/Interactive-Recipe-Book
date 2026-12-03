@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 const LINKS = [
   { to: '/', label: 'Recipes', end: true },
   { to: '/favorites', label: 'Favorites', end: false },
+  { to: '/planner', label: 'Meal planner', end: false },
   { to: '/shopping-list', label: 'Shopping list', end: false },
   { to: '/about', label: 'About', end: false },
 ]

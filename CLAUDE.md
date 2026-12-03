@@ -6,7 +6,7 @@ A public recipe book in React for a university frontend final project. Read this
 
 - Build in the milestones listed under "Build order". After each milestone run `bunx tsc --noEmit` and `bun run build`, and fix errors before moving on.
 - Ask the user for credentials (Supabase URL/anon key, R2 keys). Never invent values and never commit secrets. Leave `// TODO(user):` comments for steps that need the user's accounts.
-- Keep shared files stable: `src/App.tsx` routes, `src/lib/types.ts`, and the three context files. Change them deliberately and tell the user.
+- Keep shared files stable: `src/App.tsx` routes, `src/lib/types.ts`, and the four context files. Change them deliberately and tell the user.
 - The grader scores React concepts, so keep `useState`, `useEffect`, Context and custom hooks visible and commented. Do not hide them behind libraries.
 - Do NOT add: dark mode or a theme toggle (light theme only), authentication, Zod, a Pantry Finder page, a client-side data cache layer, a units (metric/imperial) toggle, TanStack Query, or Redux.
 
@@ -45,7 +45,7 @@ Course project, 100 points. Requirements:
 - **No offline cache.** If the API fails, show an error state with a retry button.
 - **Filtering and sorting are client-side.** Fetch all recipes once, then filter with `useMemo`.
 
-## Pages and routes (6 pages + 404)
+## Pages and routes (7 pages + 404)
 
 | Route | Page | Purpose |
 | --- | --- | --- |
@@ -53,6 +53,7 @@ Course project, 100 points. Requirements:
 | `/recipes/:id` | `RecipeDetailPage` | Photo, ingredients with servings scaler, steps, rating, favorite, share, edit/delete |
 | `/recipes/new` and `/recipes/:id/edit` | `RecipeFormPage` | One form component, create and edit modes |
 | `/favorites` | `FavoritesPage` | Recipes favorited on this device |
+| `/planner` | `MealPlanPage` | Monday to Sunday plan; add recipes per day, servings per meal, remove with undo, send the week to the shopping list |
 | `/shopping-list` | `ShoppingListPage` | Ingredients added from recipes, merged; select, remove (with undo), copy as text |
 | `/about` | `AboutPage` | Project info, team, repo link |
 | `*` | `NotFoundPage` | Not-found state |
@@ -81,6 +82,7 @@ All pages render inside a `Layout` (navbar with links, mobile menu, `<Outlet/>`)
 | F16 | Responsive layout | All | Usable at 375, 768 and 1280 px; grid is 1/2/3/4 columns |
 | F17 | Loading, error and empty states, toasts | All | Skeletons while loading, error with retry, friendly empty states |
 | F18 | Shopping list | Detail, Shopping list | "Add to shopping list" adds ingredients scaled to the chosen servings; same name and unit merge (quantities summed); select, remove with undo, remove selected, clear, copy; persists in localStorage |
+| F19 | Weekly meal planner | Detail, Meal planner | "Add to meal plan" on Detail picks a day and uses the chosen servings; planner shows 7 day cards (today highlighted) with add picker, per-meal servings, remove with undo, clear week with undo, meal count and cooking time summary; "Add week to shopping list" adds every meal's ingredients at its servings; persists in localStorage |
 
 Form validation rules (`react-hook-form` rules, inline messages):
 
@@ -232,7 +234,7 @@ Server (`api/upload.ts`, Vercel function, Node runtime):
 
 ## State and hooks
 
-Providers wrap the app in `main.tsx` in this order: `FavoritesProvider`, `RecipesProvider`, `ShoppingListProvider`, router. Each context file exports a provider and a consumer hook (`useRecipes`, `useFavorites`, `useShoppingList`) that throws a clear error if used outside its provider. Add a short comment block at the top of each provider explaining what state it owns and why.
+Providers wrap the app in `main.tsx` in this order: `FavoritesProvider`, `RecipesProvider`, `ShoppingListProvider`, `MealPlanProvider`, router. Each context file exports a provider and a consumer hook (`useRecipes`, `useFavorites`, `useShoppingList`, `useMealPlan`) that throws a clear error if used outside its provider. Add a short comment block at the top of each provider explaining what state it owns and why.
 
 **`RecipesContext`** (`useReducer`)
 
@@ -252,13 +254,19 @@ Providers wrap the app in `main.tsx` in this order: `FavoritesProvider`, `Recipe
 - Array of merged items `{ id: name|unit, name, qty, unit, checked, recipes }` via `useLocalStorage('recipebook:shopping-list:v1', [])`.
 - `addRecipe(title, ingredients, factor)`, `toggle`, `remove`, `clearChecked`, `clearAll`, `restore` (for Undo). The page derives counts and copy text with `useMemo`; `piece` amounts round up for display.
 
+**`MealPlanContext`**
+
+- Array of `{ id, day (0 = Monday ... 6 = Sunday), recipeId, servings }` via `useLocalStorage('recipebook:meal-plan:v1', [])`.
+- `addMeal(day, recipeId, servings)`, `setServings`, `removeMeal`, `clearDay`, `clearAll`, `restore` (for Undo).
+- Sits inside `RecipesProvider`; a `useEffect` drops meals whose recipe no longer exists once recipes have loaded.
+
 **Custom hooks (`src/hooks/`)**
 
 - `useLocalStorage<T>(key, initial)`: `useState` initialised from storage inside a try/catch (bad JSON falls back to `initial`), and a `useEffect` that writes on change.
 - `useDebounce<T>(value, ms)`.
 - `useImageUpload()`: handles validate, resize, preview URL, upload and its loading/error state.
 
-**Other local storage keys:** `recipebook:device-id` (generated once with `crypto.randomUUID()`, used for ratings) `recipebook:my-ratings:v1` (map of recipe id to the user's score, so their own stars show after refresh) and `recipebook:shopping-list:v1` (the shopping list).
+**Other local storage keys:** `recipebook:device-id` (generated once with `crypto.randomUUID()`, used for ratings) `recipebook:my-ratings:v1` (map of recipe id to the user's score, so their own stars show after refresh) `recipebook:shopping-list:v1` (the shopping list) and `recipebook:meal-plan:v1` (the meal plan).
 
 ## Filtering and sorting rules (Browse)
 
@@ -287,12 +295,12 @@ recipe-book/
 ├─ public/
 ├─ src/
 │  ├─ main.tsx, App.tsx
-│  ├─ pages/        BrowsePage, RecipeDetailPage, RecipeFormPage, FavoritesPage, ShoppingListPage, AboutPage, NotFoundPage
+│  ├─ pages/        BrowsePage, RecipeDetailPage, RecipeFormPage, FavoritesPage, MealPlanPage, ShoppingListPage, AboutPage, NotFoundPage
 │  ├─ components/
 │  │  ├─ layout/    Layout, Navbar
 │  │  ├─ recipe/    RecipeCard, RecipeGrid, FilterBar, IngredientChips, StarRating, ServingsScaler, PhotoPicker
 │  │  └─ ui/        (shadcn)
-│  ├─ context/      RecipesContext, FavoritesContext, ShoppingListContext
+│  ├─ context/      RecipesContext, FavoritesContext, ShoppingListContext, MealPlanContext
 │  ├─ hooks/        useLocalStorage, useDebounce, useImageUpload
 │  ├─ lib/          supabase, types, image, device, utils, pages (lazy page loaders, shared with preloads)
 │  └─ api/          recipes, ratings, upload
@@ -349,7 +357,7 @@ R2_PUBLIC_URL=
 
 ## Definition of done
 
-- All 17 active features in the checklist (F15 removed) work on the live URL.
+- All 18 active features in the checklist (F15 removed) work on the live URL.
 - Seeded recipes cannot be edited or deleted even by calling the API with the anon key.
 - Refreshing any route on the live site works.
 - `bunx tsc --noEmit` and `bun run build` pass with no errors.
