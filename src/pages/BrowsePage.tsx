@@ -10,17 +10,9 @@ import { RecipeGridSkeleton } from '@/components/recipe/Skeletons'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRecipes } from '@/context/RecipesContext'
 import { useDebounce } from '@/hooks/useDebounce'
-import { filterAndSort, SORT_OPTIONS, type SortKey } from '@/lib/filters'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { filterAndSort, parseCategory, parseSort } from '@/lib/filters'
 import { loadDetailPage } from '@/lib/pages'
-import { CATEGORIES, type Category } from '@/lib/types'
-
-function parseCategory(v: string | null): Category | 'All' {
-  return CATEGORIES.find((c) => c === v) ?? 'All'
-}
-
-function parseSort(v: string | null): SortKey {
-  return SORT_OPTIONS.find((o) => o.value === v)?.value ?? 'newest'
-}
 
 export function BrowsePage() {
   const { items, status, error, reload } = useRecipes()
@@ -48,9 +40,7 @@ export function BrowsePage() {
     )
   }
 
-  useEffect(() => {
-    document.title = 'Recipes | Recipe Book'
-  }, [])
+  useDocumentTitle('Recipes')
 
   // Once the grid is on screen, fetch the recipe page's code so opening a recipe is instant.
   useEffect(() => {

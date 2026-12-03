@@ -88,7 +88,7 @@ flowchart LR
 | ------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `RecipesContext`   | All recipes, loading/error status (`useReducer`), and this device's own ratings                    | Browse, Detail, Form and Favorites all read the same list, so it is fetched once |
 | `FavoritesContext` | The ids of favorite recipes, saved in localStorage and kept in sync across open tabs               | The heart appears on cards, the detail page and the Favorites page               |
-| `ShoppingListContext` | Shopping list lines (merged by ingredient name and unit, with a selected flag), saved in localStorage | The Detail page adds to it; the Shopping list page reads and edits it |
+| `ShoppingListContext` | Shopping list lines (merged by ingredient name and unit, with a selected flag), saved in localStorage and kept in sync across open tabs | The Detail page adds to it; the Shopping list page reads and edits it |
 | `MealPlanContext` | The week's planned meals (day, recipe id, servings), saved in localStorage; a `useEffect` drops meals whose recipe was deleted | The Detail page adds to it; the Meal planner page reads and edits it and sends it to the shopping list |
 
 `RecipesContext` loads recipes in a `useEffect` and exposes `reload()` for the retry button. Creating and editing wait for the server. Deleting and rating update the screen straight away and roll back with an error toast if the server refuses. Filtering and sorting happen in the browser with `useMemo`. The filters are read from the URL (`useSearchParams`), so they survive Back, refresh and sharing.
@@ -97,7 +97,7 @@ flowchart LR
 
 | Hook                        | Purpose                                                                                                  |
 | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `useLocalStorage(key, initial)` | `useState` that reads from localStorage once and writes back in a `useEffect`; bad JSON falls back to `initial` |
+| `useLocalStorage(key, initial)` | `useState` that reads from localStorage once and writes back in a `useEffect`; bad JSON falls back to `initial`. A second `useEffect` listens for the `storage` event so other open tabs stay in sync |
 | `useDebounce(value, ms)`    | Returns the value only after it stops changing, used for search                                          |
 | `useImageUpload()`          | Validates, compresses to JPEG, makes a preview URL (revoked in the effect cleanup) and starts the upload as soon as a photo is picked |
 
@@ -108,6 +108,7 @@ There is no login, so the database enforces ownership itself:
 - The six starter recipes have `can_delete = false`. Row Level Security blocks updating or deleting them with the public key, even when calling the API directly.
 - Recipes added through the app have `can_delete = true` and can be edited or deleted.
 - Ratings can only be written through the `rate_recipe` function, one per device and recipe. The ratings table cannot be read or written directly.
+- Check constraints (`supabase/003_constraints.sql`) repeat the form's rules in the database, so a row written with the public key outside the form can't break a page. Photo URLs must point to this project's R2 bucket.
 - The R2 keys stay on the server. The browser gets a presigned upload URL that is signed for one JPEG of the exact size (2 MB at most) and expires after 60 seconds. Compressing in the browser also removes photo metadata such as location.
 
 ## Project structure
@@ -157,7 +158,7 @@ You need [Bun](https://bun.sh), a [Supabase](https://supabase.com) project, a [C
 
    The `R2_*` variables are server-only. Never prefix them with `VITE_`.
 
-3. **Database:** in the Supabase SQL editor, run `supabase/001_init.sql`, then `supabase/seed.sql`. If Supabase asks about RLS when running the seed, choose "Run without RLS": the seed only inserts rows.
+3. **Database:** in the Supabase SQL editor, run `supabase/001_init.sql`, then `supabase/seed.sql`, then `supabase/003_constraints.sql`. If Supabase asks about RLS when running the seed, choose "Run without RLS": the seed only inserts rows.
 
 4. **R2 CORS:** allow `PUT` with the `Content-Type` header from `http://localhost:3000` and your production URL.
 

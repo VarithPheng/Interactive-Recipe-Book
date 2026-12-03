@@ -1,10 +1,8 @@
 // Project info: what the app is, who built it, where the code lives.
-import { useEffect } from 'react'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export function AboutPage() {
-  useEffect(() => {
-    document.title = 'About | Recipe Book'
-  }, [])
+  useDocumentTitle('About')
 
   return (
     <section className="max-w-prose">

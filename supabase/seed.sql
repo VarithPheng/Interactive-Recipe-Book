@@ -1,5 +1,5 @@
 -- Six protected starter recipes (can_delete = false). Run after 001_init.sql in the SQL editor.
--- Photos: upload these files to the R2 bucket under seed/ (see README).
+-- Photos: upload seed-photos/*.webp to the R2 bucket under recipes/ (credits in seed-photos/CREDITS.md).
 -- ingredient_names is derived from ingredients so the two always match.
 
 insert into public.recipes
@@ -28,7 +28,7 @@ from (values
       'Flip when bubbles form on top, then cook 1 more minute. Serve warm.'
     ],
     25, 4,
-    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/seed/buttermilk-pancakes.webp',
+    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/recipes/buttermilk-pancakes.webp',
     true, now() - interval '6 days'
   ),
   (
@@ -50,7 +50,7 @@ from (values
       'Rest for 10 minutes before carving. Spoon the pan juices over the potatoes.'
     ],
     95, 4,
-    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/seed/lemon-herb-roast-chicken.webp',
+    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/recipes/lemon-herb-roast-chicken.webp',
     false, now() - interval '5 days'
   ),
   (
@@ -71,7 +71,7 @@ from (values
       'Stir in the cream, season to taste and serve with the remaining basil on top.'
     ],
     40, 4,
-    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/seed/tomato-basil-soup.webp',
+    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/recipes/tomato-basil-soup.webp',
     true, now() - interval '4 days'
   ),
   (
@@ -92,7 +92,7 @@ from (values
       'Lay the feta on top in one piece and sprinkle with oregano.'
     ],
     15, 2,
-    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/seed/greek-salad.webp',
+    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/recipes/greek-salad.webp',
     false, now() - interval '3 days'
   ),
   (
@@ -114,7 +114,7 @@ from (values
       'Bake for 10 to 12 minutes, until golden at the edges. Cool on the tray for 5 minutes.'
     ],
     30, 12,
-    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/seed/chocolate-chip-cookies.webp',
+    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/recipes/chocolate-chip-cookies.webp',
     true, now() - interval '2 days'
   ),
   (
@@ -136,7 +136,7 @@ from (values
       'Spread in a bowl and finish with olive oil.'
     ],
     10, 6,
-    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/seed/classic-hummus.webp',
+    'https://pub-f4fffd1498064d939fb60be8180066a2.r2.dev/recipes/classic-hummus.webp',
     false, now() - interval '1 day'
   )
 ) as v(title, description, category, ingredients, steps, prep_minutes, servings,

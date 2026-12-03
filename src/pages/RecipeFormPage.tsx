@@ -5,8 +5,10 @@ import { ArrowLeftIcon, LockIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LoadError } from '@/components/recipe/LoadError'
 import { RecipeForm } from '@/components/recipe/RecipeForm'
+import { RecipeNotFound } from '@/components/recipe/RecipeNotFound'
 import { FormSkeleton } from '@/components/recipe/Skeletons'
 import { useRecipes } from '@/context/RecipesContext'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { loadDetailPage } from '@/lib/pages'
 import type { RecipeInput } from '@/lib/types'
 
@@ -18,9 +20,7 @@ export function RecipeFormPage() {
   const recipe = id ? getRecipe(id) : undefined
   const heading = isEdit ? 'Edit recipe' : 'Add a recipe'
 
-  useEffect(() => {
-    document.title = `${heading} | Recipe Book`
-  }, [heading])
+  useDocumentTitle(heading)
 
   // Fetch the detail page's code now, so the redirect after saving is instant.
   useEffect(() => {
@@ -61,17 +61,7 @@ export function RecipeFormPage() {
   if (status === 'loading') return <FormSkeleton title={heading} />
   if (status === 'error') return <LoadError error={error} onRetry={reload} />
 
-  if (!recipe) {
-    return (
-      <section className="py-16">
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">Recipe not found</h1>
-        <p className="mt-2 text-muted-foreground">It may have been deleted, or the link is wrong.</p>
-        <Button asChild className="mt-6">
-          <Link to="/">Browse recipes</Link>
-        </Button>
-      </section>
-    )
-  }
+  if (!recipe) return <RecipeNotFound />
 
   if (!recipe.canDelete) {
     return (
