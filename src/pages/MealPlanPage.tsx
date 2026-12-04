@@ -1,25 +1,25 @@
 // Weekly meal planner: seven day cards (Monday to Sunday) with the recipes planned for each day.
 // Add recipes per day here or from a recipe page, change servings, remove with undo,
 // and send the whole week's ingredients to the shopping list in one click.
-// The week view and its summary are derived from the plan and the recipe list with useMemo.
+// The week view and its summary are derived from the plan and the recipe list with useMemo (rules in lib/meal-plan).
 import { useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CalendarDaysIcon, ShoppingCartIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { DayCard, type PlannedRecipe } from '@/components/planner/DayCard'
+import { DayRow } from '@/components/planner/DayRow'
 import { LoadError } from '@/components/recipe/LoadError'
-import { MealPlanSkeleton, PLANNER_GRID_CLASSES } from '@/components/recipe/Skeletons'
-import { DAYS, todayIndex, useMealPlan, type DayIndex } from '@/context/MealPlanContext'
+import { MealPlanSkeleton, PLANNER_LIST_CLASSES } from '@/components/recipe/Skeletons'
+import { useMealPlan } from '@/context/MealPlanContext'
 import { useRecipes } from '@/context/RecipesContext'
 import { useShoppingList } from '@/context/ShoppingListContext'
-import { formatMinutes } from '@/lib/format'
+import { DAYS, groupByDay, summarize, todayIndex, type DayIndex } from '@/lib/meal-plan'
 import { loadShoppingListPage } from '@/lib/pages'
 
 export function MealPlanPage() {
   const { items, status, error, reload, getRecipe } = useRecipes()
-  const { meals, removeMeal, clearAll, restore } = useMealPlan()
-  const { addRecipe } = useShoppingList()
+  const { meals, addMeal, setServings, removeMeal, clearAll, restore } = useMealPlan()
+  const { items: shoppingItems, addRecipe, restore: restoreShoppingList } = useShoppingList()
   const navigate = useNavigate()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const today = todayIndex()
@@ -29,30 +29,12 @@ export function MealPlanPage() {
   }, [])
 
   // Every recipe, A to Z, for the "Add a recipe" pickers.
-  const byTitle = useMemo(() => [...items].sort((a, b) => a.title.localeCompare(b.title)), [items])
+  const byTitle = useMemo(() => items.toSorted((a, b) => a.title.localeCompare(b.title)), [items])
 
-  // The plan joined to its recipes and grouped by day. Meals whose recipe is not loaded are skipped.
-  const week = useMemo(
-    () =>
-      DAYS.map((_, day) =>
-        meals.flatMap((meal): PlannedRecipe[] => {
-          const recipe = meal.day === day ? getRecipe(meal.recipeId) : undefined
-          return recipe ? [{ meal, recipe }] : []
-        }),
-      ),
-    [meals, getRecipe],
-  )
-
-  const summary = useMemo(() => {
-    const planned = week.flat()
-    const minutes = planned.reduce((sum, { recipe }) => sum + (recipe.prepMinutes ?? 0), 0)
-    return {
-      planned,
-      mealCount: planned.length,
-      dayCount: week.filter((d) => d.length > 0).length,
-      time: minutes > 0 ? formatMinutes(minutes) : null,
-    }
-  }, [week])
+  // The plan joined to its recipes and grouped by day, and the line that sums it up.
+  const week = useMemo(() => groupByDay(meals, getRecipe), [meals, getRecipe])
+  const summary = useMemo(() => summarize(week), [week])
+  const mealCount = summary.planned.length
 
   // Every removal keeps a copy of the plan so the toast can put it back.
   function removeWithUndo(message: string, change: () => void) {
@@ -62,14 +44,16 @@ export function MealPlanPage() {
     toast(message, { action: { label: 'Undo', onClick: () => restore(before) } })
   }
 
+  // Adding twice would double every amount, so the toast offers Undo as well as a link to the list.
   function sendWeekToList() {
+    const before = shoppingItems
     for (const { meal, recipe } of summary.planned) {
       addRecipe(recipe.title, recipe.ingredients, meal.servings / (recipe.servings ?? 1))
     }
     void loadShoppingListPage()
-    const n = summary.mealCount
-    toast.success(`Added the ingredients for ${n} ${n === 1 ? 'meal' : 'meals'} to the shopping list`, {
+    toast.success(`Added the ingredients for ${mealCount} ${mealCount === 1 ? 'meal' : 'meals'} to the shopping list`, {
       action: { label: 'View list', onClick: () => navigate('/shopping-list') },
+      cancel: { label: 'Undo', onClick: () => restoreShoppingList(before) },
     })
   }
 
@@ -84,13 +68,13 @@ export function MealPlanPage() {
       <p className="mt-2 text-muted-foreground">Plan your week. Saved on this device.</p>
 
       <div className="mt-8 flex flex-wrap items-center gap-2">
-        <Button onClick={sendWeekToList} disabled={summary.mealCount === 0}>
+        <Button onClick={sendWeekToList} disabled={mealCount === 0}>
           <ShoppingCartIcon aria-hidden="true" />
           Add week to shopping list
         </Button>
         <Button
           variant="ghost"
-          disabled={summary.mealCount === 0}
+          disabled={mealCount === 0}
           onClick={() => removeWithUndo('Meal plan cleared', clearAll)}
         >
           Clear week
@@ -98,14 +82,10 @@ export function MealPlanPage() {
       </div>
 
       <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
-        {summary.mealCount === 0
-          ? 'Nothing planned yet.'
-          : `${summary.mealCount} ${summary.mealCount === 1 ? 'meal' : 'meals'} on ${summary.dayCount} ${
-              summary.dayCount === 1 ? 'day' : 'days'
-            }${summary.time ? `, about ${summary.time} of cooking` : ''}`}
+        {summary.text}
       </p>
 
-      {summary.mealCount === 0 && (
+      {mealCount === 0 && (
         <div className="mt-4 flex items-start gap-3 rounded-lg border border-dashed border-border p-4 text-sm">
           <CalendarDaysIcon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <p className="text-muted-foreground">
@@ -115,23 +95,25 @@ export function MealPlanPage() {
         </div>
       )}
 
-      <div className={PLANNER_GRID_CLASSES}>
+      <ol className={PLANNER_LIST_CLASSES}>
         {week.map((entries, i) => {
           const day = i as DayIndex
           return (
-            <DayCard
+            <DayRow
               key={DAYS[day]}
               day={day}
               entries={entries}
               recipes={byTitle}
               isToday={day === today}
+              onAdd={(recipe) => addMeal(day, recipe.id, recipe.servings ?? 1)}
+              onServings={({ meal }, n) => setServings(meal.id, n)}
               onRemove={({ meal, recipe }) =>
                 removeWithUndo(`Removed ${recipe.title} from ${DAYS[day]}`, () => removeMeal(meal.id))
               }
             />
           )
         })}
-      </div>
+      </ol>
     </section>
   )
 }

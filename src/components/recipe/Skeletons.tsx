@@ -183,7 +183,8 @@ export function ShoppingListSkeleton() {
   )
 }
 
-export const PLANNER_GRID_CLASSES = 'mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3'
+// The week list: one row per day, divided by lines. Shared with the page so the skeleton has the same frame.
+export const PLANNER_LIST_CLASSES = 'mt-6 divide-y divide-border overflow-hidden rounded-lg border border-border'
 
 // Meal planner: static heading and intro, then toolbar and seven day cards while the recipes load.
 export function MealPlanSkeleton() {
@@ -196,15 +197,18 @@ export function MealPlanSkeleton() {
         <Skeleton className="h-8 w-24" />
       </div>
       <Skeleton className="mt-4 h-5 w-48" />
-      <div className={PLANNER_GRID_CLASSES}>
+      <ol className={PLANNER_LIST_CLASSES}>
         {Array.from({ length: 7 }, (_, i) => (
-          <div key={i} className="flex flex-col gap-3 rounded-lg border border-border p-4">
-            <Skeleton className="h-7 w-28" />
-            <Skeleton className="h-5 w-32" />
+          <li
+            key={i}
+            className="grid gap-3 p-4 md:grid-cols-[7rem_minmax(0,1fr)_12rem] lg:grid-cols-[10rem_minmax(0,1fr)_14rem] md:gap-6"
+          >
+            <Skeleton className="h-8 w-24" />
+            <Skeleton className="h-5 w-32 md:mt-1.5" />
             <Skeleton className="h-8 w-full" />
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   )
 }
