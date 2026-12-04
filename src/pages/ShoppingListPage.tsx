@@ -1,44 +1,42 @@
-// Shopping list built from recipes on the Detail page. Select items as you get them, remove them, or copy the list.
-// Removals can be undone from the toast. The summary (what's left to buy, copy text) is derived with useMemo.
-import { useMemo, useRef } from 'react'
-import { Link } from 'react-router-dom'
-import { CopyIcon, ShoppingCartIcon, XIcon } from 'lucide-react'
-import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { useShoppingList } from '@/context/ShoppingListContext'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { shoppingAmount, type ShoppingItem } from '@/lib/shopping'
-import { cn } from '@/lib/utils'
+// Shopping list: tick items off, remove with undo, copy the list as text.
+import { useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { CopyIcon, ShoppingCartIcon, XIcon } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { useShoppingList } from '@/context/ShoppingListContext';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { shoppingAmount, type ShoppingItem } from '@/lib/shopping';
+import { cn } from '@/lib/utils';
 
 export function ShoppingListPage() {
-  const { items, toggle, remove, clearChecked, clearAll, restore } = useShoppingList()
-  const headingRef = useRef<HTMLHeadingElement>(null)
+  const { items, toggle, remove, clearChecked, clearAll, restore } = useShoppingList();
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  useDocumentTitle('Shopping list')
+  useDocumentTitle('Shopping list');
 
   const summary = useMemo(() => {
-    const toBuy = items.filter((i) => !i.checked)
+    const toBuy = items.filter((i) => !i.checked);
     return {
       toBuyCount: toBuy.length,
       checkedCount: items.length - toBuy.length,
       text: toBuy.map((i) => `${shoppingAmount(i)} ${i.name}`).join('\n'),
-    }
-  }, [items])
+    };
+  }, [items]);
 
-  // Every removal keeps a copy of the list so the toast can put it back.
   function removeWithUndo(message: string, change: () => void) {
-    const before = items
-    change()
-    headingRef.current?.focus()
-    toast(message, { action: { label: 'Undo', onClick: () => restore(before) } })
+    const before = items;
+    change();
+    headingRef.current?.focus();
+    toast(message, { action: { label: 'Undo', onClick: () => restore(before) } });
   }
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(summary.text)
-      toast.success('List copied')
+      await navigator.clipboard.writeText(summary.text);
+      toast.success('List copied');
     } catch {
-      toast.error('Could not copy the list. Select the items and copy them instead.')
+      toast.error('Could not copy the list. Select the items and copy them instead.');
     }
   }
 
@@ -103,11 +101,11 @@ export function ShoppingListPage() {
         </div>
       )}
     </section>
-  )
+  );
 }
 
 function ShoppingRow({ item, onToggle, onRemove }: { item: ShoppingItem; onToggle: () => void; onRemove: () => void }) {
-  const inputId = `shop-${item.id}`
+  const inputId = `shop-${item.id}`;
   return (
     <li className="flex items-center gap-2">
       <label htmlFor={inputId} className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 py-2.5">
@@ -128,5 +126,5 @@ function ShoppingRow({ item, onToggle, onRemove }: { item: ShoppingItem; onToggl
         <XIcon aria-hidden="true" />
       </Button>
     </li>
-  )
+  );
 }

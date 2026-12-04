@@ -1,31 +1,31 @@
 // Numbered step rows of the recipe form. useFieldArray adds and removes rows.
-import { useFieldArray, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form'
-import { PlusIcon, Trash2Icon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { FieldError } from './FieldError'
-import type { FormValues } from '@/lib/recipe-form'
+import { useFieldArray, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
+import { PlusIcon, Trash2Icon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { FieldError } from './FieldError';
+import type { FormValues } from '@/lib/recipe-form';
 
 type Props = {
-  control: Control<FormValues>
-  register: UseFormRegister<FormValues>
-  errors: FieldErrors<FormValues>
-}
+  control: Control<FormValues>;
+  register: UseFormRegister<FormValues>;
+  errors: FieldErrors<FormValues>;
+};
 
 export function StepRows({ control, register, errors }: Props) {
   const steps = useFieldArray({
     control,
     name: 'steps',
     rules: { minLength: { value: 1, message: 'Add at least one step' } },
-  })
+  });
 
   return (
     <fieldset>
       <legend className="font-heading text-2xl font-semibold">Steps</legend>
       <ol className="mt-3 space-y-3">
         {steps.fields.map((field, i) => {
-          const err = errors.steps?.[i]?.text
-          const errId = `step-${field.id}-error`
+          const err = errors.steps?.[i]?.text;
+          const errId = `step-${field.id}-error`;
           return (
             <li key={field.id}>
               <div className="flex gap-2">
@@ -63,7 +63,7 @@ export function StepRows({ control, register, errors }: Props) {
                 </p>
               )}
             </li>
-          )
+          );
         })}
       </ol>
       <FieldError id="steps-error" message={errors.steps?.root?.message} />
@@ -72,5 +72,5 @@ export function StepRows({ control, register, errors }: Props) {
         Add step
       </Button>
     </fieldset>
-  )
+  );
 }

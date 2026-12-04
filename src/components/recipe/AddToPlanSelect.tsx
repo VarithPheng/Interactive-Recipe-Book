@@ -1,27 +1,26 @@
-// Puts a recipe in the weekly meal plan on the chosen day, at the servings picked on the Detail page.
-// The select resets to its placeholder after each pick, so the same recipe can be added to several days.
-import { useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useMealPlan } from '@/context/MealPlanContext'
-import { DAYS, todayIndex, type DayIndex } from '@/lib/meal-plan'
-import { loadMealPlanPage } from '@/lib/pages'
-import type { Recipe } from '@/lib/types'
+// Adds the recipe to a day of the meal plan at the servings chosen on the Detail page.
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useMealPlan } from '@/context/MealPlanContext';
+import { DAYS, todayIndex, type DayIndex } from '@/lib/meal-plan';
+import { loadMealPlanPage } from '@/lib/pages';
+import type { Recipe } from '@/lib/types';
 
-type Props = { recipe: Recipe; servings: number }
+type Props = { recipe: Recipe; servings: number };
 
 export function AddToPlanSelect({ recipe, servings }: Props) {
-  const { addMeal } = useMealPlan()
-  const navigate = useNavigate()
-  const today = todayIndex()
+  const { addMeal } = useMealPlan();
+  const navigate = useNavigate();
+  const today = todayIndex();
 
   function add(value: string) {
-    const day = Number(value) as DayIndex
-    addMeal(day, recipe.id, servings)
-    void loadMealPlanPage()
+    const day = Number(value) as DayIndex;
+    addMeal(day, recipe.id, servings);
+    void loadMealPlanPage();
     toast.success(`Planned for ${DAYS[day]}, ${servings} ${servings === 1 ? 'serving' : 'servings'}`, {
       action: { label: 'View plan', onClick: () => navigate('/planner') },
-    })
+    });
   }
 
   return (
@@ -38,5 +37,5 @@ export function AddToPlanSelect({ recipe, servings }: Props) {
         ))}
       </SelectContent>
     </Select>
-  )
+  );
 }

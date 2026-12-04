@@ -1,72 +1,65 @@
-// Weekly meal planner: seven day cards (Monday to Sunday) with the recipes planned for each day.
-// Add recipes per day here or from a recipe page, change servings, remove with undo,
-// and send the whole week's ingredients to the shopping list in one click.
-// The week view and its summary are derived from the plan and the recipe list with useMemo (rules in lib/meal-plan).
-// Days with meals can be collapsed one by one or all at once; which days are collapsed is saved on this device.
-import { useMemo, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { CalendarDaysIcon, ChevronsDownUpIcon, ChevronsUpDownIcon, ShoppingCartIcon } from 'lucide-react'
-import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { DayRow } from '@/components/planner/DayRow'
-import { LoadError } from '@/components/recipe/LoadError'
-import { MealPlanSkeleton, PLANNER_LIST_CLASSES } from '@/components/recipe/Skeletons'
-import { useMealPlan } from '@/context/MealPlanContext'
-import { useRecipes } from '@/context/RecipesContext'
-import { useShoppingList } from '@/context/ShoppingListContext'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { useLocalStorage } from '@/hooks/useLocalStorage'
-import { DAYS, groupByDay, summarize, todayIndex, type DayIndex } from '@/lib/meal-plan'
-import { loadShoppingListPage } from '@/lib/pages'
+// Meal planner: a row per day. Add meals, change servings, remove with undo, collapse days,
+// and send the whole week to the shopping list.
+import { useMemo, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { CalendarDaysIcon, ChevronsDownUpIcon, ChevronsUpDownIcon, ShoppingCartIcon } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { DayRow } from '@/components/planner/DayRow';
+import { LoadError } from '@/components/recipe/LoadError';
+import { MealPlanSkeleton, PLANNER_LIST_CLASSES } from '@/components/recipe/Skeletons';
+import { useMealPlan } from '@/context/MealPlanContext';
+import { useRecipes } from '@/context/RecipesContext';
+import { useShoppingList } from '@/context/ShoppingListContext';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { DAYS, groupByDay, summarize, todayIndex, type DayIndex } from '@/lib/meal-plan';
+import { loadShoppingListPage } from '@/lib/pages';
 
 export function MealPlanPage() {
-  const { items, status, error, reload, getRecipe } = useRecipes()
-  const { meals, addMeal, setServings, removeMeal, clearAll, restore } = useMealPlan()
-  const { items: shoppingItems, addRecipe, restore: restoreShoppingList } = useShoppingList()
-  const navigate = useNavigate()
-  const headingRef = useRef<HTMLHeadingElement>(null)
-  const today = todayIndex()
+  const { items, status, error, reload, getRecipe } = useRecipes();
+  const { meals, addMeal, setServings, removeMeal, clearAll, restore } = useMealPlan();
+  const { items: shoppingItems, addRecipe, restore: restoreShoppingList } = useShoppingList();
+  const navigate = useNavigate();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const today = todayIndex();
 
-  useDocumentTitle('Meal planner')
+  useDocumentTitle('Meal planner');
 
-  // Every recipe, A to Z, for the "Add a recipe" pickers.
-  const byTitle = useMemo(() => items.toSorted((a, b) => a.title.localeCompare(b.title)), [items])
+  const byTitle = useMemo(() => items.toSorted((a, b) => a.title.localeCompare(b.title)), [items]);
 
-  // The plan joined to its recipes and grouped by day, and the line that sums it up.
-  const week = useMemo(() => groupByDay(meals, getRecipe), [meals, getRecipe])
-  const summary = useMemo(() => summarize(week), [week])
-  const mealCount = summary.planned.length
+  const week = useMemo(() => groupByDay(meals, getRecipe), [meals, getRecipe]);
+  const summary = useMemo(() => summarize(week), [week]);
+  const mealCount = summary.planned.length;
 
-  // Collapsed days. A day only shows as collapsed while it has meals (DayRow checks).
-  const [collapsed, setCollapsed] = useLocalStorage<DayIndex[]>('recipebook:meal-plan-collapsed:v1', [])
-  const plannedDays = week.flatMap((entries, i) => (entries.length > 0 ? [i as DayIndex] : []))
-  const allCollapsed = plannedDays.length > 0 && plannedDays.every((d) => collapsed.includes(d))
+  const [collapsed, setCollapsed] = useLocalStorage<DayIndex[]>('recipebook:meal-plan-collapsed:v1', []);
+  const plannedDays = week.flatMap((entries, i) => (entries.length > 0 ? [i as DayIndex] : []));
+  const allCollapsed = plannedDays.length > 0 && plannedDays.every((d) => collapsed.includes(d));
   const toggleDay = (day: DayIndex) =>
-    setCollapsed((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]))
+    setCollapsed((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]));
 
-  // Every removal keeps a copy of the plan so the toast can put it back.
   function removeWithUndo(message: string, change: () => void) {
-    const before = meals
-    change()
-    headingRef.current?.focus()
-    toast(message, { action: { label: 'Undo', onClick: () => restore(before) } })
+    const before = meals;
+    change();
+    headingRef.current?.focus();
+    toast(message, { action: { label: 'Undo', onClick: () => restore(before) } });
   }
 
   // Adding twice would double every amount, so the toast offers Undo as well as a link to the list.
   function sendWeekToList() {
-    const before = shoppingItems
+    const before = shoppingItems;
     for (const { meal, recipe } of summary.planned) {
-      addRecipe(recipe.title, recipe.ingredients, meal.servings / (recipe.servings ?? 1))
+      addRecipe(recipe.title, recipe.ingredients, meal.servings / (recipe.servings ?? 1));
     }
-    void loadShoppingListPage()
+    void loadShoppingListPage();
     toast.success(`Added the ingredients for ${mealCount} ${mealCount === 1 ? 'meal' : 'meals'} to the shopping list`, {
       action: { label: 'View list', onClick: () => navigate('/shopping-list') },
       cancel: { label: 'Undo', onClick: () => restoreShoppingList(before) },
-    })
+    });
   }
 
-  if (status === 'loading') return <MealPlanSkeleton />
-  if (status === 'error') return <LoadError error={error} onRetry={reload} />
+  if (status === 'loading') return <MealPlanSkeleton />;
+  if (status === 'error') return <LoadError error={error} onRetry={reload} />;
 
   return (
     <section>
@@ -89,7 +82,6 @@ export function MealPlanPage() {
         </Button>
       </div>
 
-      {/* The fold toggle belongs to the day list, so it sits on the summary line right above it. */}
       <div className="mt-4 flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {summary.text}
@@ -119,7 +111,7 @@ export function MealPlanPage() {
 
       <ol className={PLANNER_LIST_CLASSES}>
         {week.map((entries, i) => {
-          const day = i as DayIndex
+          const day = i as DayIndex;
           return (
             <DayRow
               key={DAYS[day]}
@@ -135,9 +127,9 @@ export function MealPlanPage() {
                 removeWithUndo(`Removed ${recipe.title} from ${DAYS[day]}`, () => removeMeal(meal.id))
               }
             />
-          )
+          );
         })}
       </ol>
     </section>
-  )
+  );
 }

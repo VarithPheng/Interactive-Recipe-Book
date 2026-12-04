@@ -1,25 +1,25 @@
 // Ingredient rows of the recipe form (name, amount, unit, remove). useFieldArray adds and removes rows.
-import { Controller, useFieldArray, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form'
-import { PlusIcon, Trash2Icon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { FieldError } from './FieldError'
-import { emptyIngredient, type FormValues } from '@/lib/recipe-form'
-import { UNITS } from '@/lib/types'
+import { Controller, useFieldArray, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
+import { PlusIcon, Trash2Icon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { FieldError } from './FieldError';
+import { emptyIngredient, type FormValues } from '@/lib/recipe-form';
+import { UNITS } from '@/lib/types';
 
 type Props = {
-  control: Control<FormValues>
-  register: UseFormRegister<FormValues>
-  errors: FieldErrors<FormValues>
-}
+  control: Control<FormValues>;
+  register: UseFormRegister<FormValues>;
+  errors: FieldErrors<FormValues>;
+};
 
 export function IngredientRows({ control, register, errors }: Props) {
   const ingredients = useFieldArray({
     control,
     name: 'ingredients',
     rules: { minLength: { value: 1, message: 'Add at least one ingredient' } },
-  })
+  });
 
   return (
     <fieldset>
@@ -34,8 +34,8 @@ export function IngredientRows({ control, register, errors }: Props) {
       </div>
       <ul className="mt-2 space-y-3">
         {ingredients.fields.map((field, i) => {
-          const err = errors.ingredients?.[i]
-          const errId = `ingredient-${field.id}-error`
+          const err = errors.ingredients?.[i];
+          const errId = `ingredient-${field.id}-error`;
           return (
             <li key={field.id}>
               <div className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_6rem_7rem_2rem]">
@@ -48,10 +48,10 @@ export function IngredientRows({ control, register, errors }: Props) {
                   aria-describedby={err?.name ? errId : undefined}
                   {...register(`ingredients.${i}.name`, {
                     validate: (v, all) => {
-                      const name = v.trim().toLowerCase()
-                      if (!name) return 'Enter a name'
-                      const dupes = all.ingredients.filter((x) => x.name.trim().toLowerCase() === name).length
-                      return dupes < 2 || 'This ingredient is listed twice'
+                      const name = v.trim().toLowerCase();
+                      if (!name) return 'Enter a name';
+                      const dupes = all.ingredients.filter((x) => x.name.trim().toLowerCase() === name).length;
+                      return dupes < 2 || 'This ingredient is listed twice';
                     },
                   })}
                 />
@@ -106,7 +106,7 @@ export function IngredientRows({ control, register, errors }: Props) {
                 </p>
               )}
             </li>
-          )
+          );
         })}
       </ul>
       <FieldError id="ingredients-error" message={errors.ingredients?.root?.message} />
@@ -115,5 +115,5 @@ export function IngredientRows({ control, register, errors }: Props) {
         Add ingredient
       </Button>
     </fieldset>
-  )
+  );
 }

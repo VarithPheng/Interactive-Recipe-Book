@@ -1,19 +1,19 @@
 // Five clickable stars for rating a recipe. Shows this device's score; hovering previews a new one.
-import { useState } from 'react'
-import { StarIcon } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { useState } from 'react';
+import { StarIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 type Props = {
-  value: number | undefined
-  error?: string | null
-  onRate: (score: number) => void
-}
+  value: number | undefined;
+  error?: string | null;
+  onRate: (score: number) => void;
+};
 
-const LABELS = ['Poor', 'Fair', 'Good', 'Very good', 'Excellent']
+const LABELS = ['Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 
 export function StarRating({ value, error, onRate }: Props) {
-  const [hover, setHover] = useState<number | null>(null)
-  const shown = hover ?? value ?? 0
+  const [hover, setHover] = useState<number | null>(null);
+  const shown = hover ?? value ?? 0;
 
   return (
     <div>
@@ -41,5 +41,5 @@ export function StarRating({ value, error, onRate }: Props) {
         {hover ? LABELS[hover - 1] : error ? error : value ? `You rated this ${value} out of 5` : 'Tap a star to rate'}
       </p>
     </div>
-  )
+  );
 }

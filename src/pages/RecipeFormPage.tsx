@@ -1,41 +1,40 @@
 // Create and edit in one page: /recipes/new creates, /recipes/:id/edit edits (own recipes only).
-import { useEffect } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeftIcon, LockIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { LoadError } from '@/components/recipe/LoadError'
-import { RecipeForm } from '@/components/recipe/RecipeForm'
-import { RecipeNotFound } from '@/components/recipe/RecipeNotFound'
-import { FormSkeleton } from '@/components/recipe/Skeletons'
-import { useRecipes } from '@/context/RecipesContext'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { loadDetailPage } from '@/lib/pages'
-import type { RecipeInput } from '@/lib/types'
+import { useEffect } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeftIcon, LockIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { LoadError } from '@/components/recipe/LoadError';
+import { RecipeForm } from '@/components/recipe/RecipeForm';
+import { RecipeNotFound } from '@/components/recipe/RecipeNotFound';
+import { FormSkeleton } from '@/components/recipe/Skeletons';
+import { useRecipes } from '@/context/RecipesContext';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { loadDetailPage } from '@/lib/pages';
+import type { RecipeInput } from '@/lib/types';
 
 export function RecipeFormPage() {
-  const { id } = useParams()
-  const isEdit = Boolean(id)
-  const navigate = useNavigate()
-  const { status, error, reload, getRecipe, create, update } = useRecipes()
-  const recipe = id ? getRecipe(id) : undefined
-  const heading = isEdit ? 'Edit recipe' : 'Add a recipe'
+  const { id } = useParams();
+  const isEdit = Boolean(id);
+  const navigate = useNavigate();
+  const { status, error, reload, getRecipe, create, update } = useRecipes();
+  const recipe = id ? getRecipe(id) : undefined;
+  const heading = isEdit ? 'Edit recipe' : 'Add a recipe';
 
-  useDocumentTitle(heading)
+  useDocumentTitle(heading);
 
-  // Fetch the detail page's code now, so the redirect after saving is instant.
   useEffect(() => {
-    void loadDetailPage()
-  }, [])
+    void loadDetailPage();
+  }, []);
 
   async function handleCreate(input: RecipeInput) {
-    const saved = await create(input)
-    if (saved) navigate(`/recipes/${saved.id}`)
+    const saved = await create(input);
+    if (saved) navigate(`/recipes/${saved.id}`);
   }
 
   async function handleUpdate(input: RecipeInput) {
-    if (!id) return
-    const saved = await update(id, input)
-    if (saved) navigate(`/recipes/${saved.id}`)
+    if (!id) return;
+    const saved = await update(id, input);
+    if (saved) navigate(`/recipes/${saved.id}`);
   }
 
   const back = (
@@ -46,7 +45,7 @@ export function RecipeFormPage() {
       <ArrowLeftIcon className="size-4" aria-hidden="true" />
       {isEdit ? 'Back to recipe' : 'All recipes'}
     </Link>
-  )
+  );
 
   if (!isEdit) {
     return (
@@ -55,13 +54,13 @@ export function RecipeFormPage() {
         <h1 className="mt-4 mb-8 font-heading text-3xl font-semibold tracking-tight">{heading}</h1>
         <RecipeForm submitLabel="Add recipe" onSubmit={handleCreate} />
       </section>
-    )
+    );
   }
 
-  if (status === 'loading') return <FormSkeleton title={heading} />
-  if (status === 'error') return <LoadError error={error} onRetry={reload} />
+  if (status === 'loading') return <FormSkeleton title={heading} />;
+  if (status === 'error') return <LoadError error={error} onRetry={reload} />;
 
-  if (!recipe) return <RecipeNotFound />
+  if (!recipe) return <RecipeNotFound />;
 
   if (!recipe.canDelete) {
     return (
@@ -82,15 +81,14 @@ export function RecipeFormPage() {
           </Button>
         </div>
       </section>
-    )
+    );
   }
 
   return (
     <section>
       {back}
       <h1 className="mt-4 mb-8 font-heading text-3xl font-semibold tracking-tight">{heading}</h1>
-      {/* key remounts the form with fresh defaults if the recipe changes */}
       <RecipeForm key={recipe.id} initial={recipe} submitLabel="Save changes" onSubmit={handleUpdate} />
     </section>
-  )
+  );
 }

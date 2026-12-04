@@ -5,47 +5,11 @@ A public recipe book built with React for a university frontend course. Anyone c
 - **Live site:** https://interactive-recipe-book-five.vercel.app
 - **Repository:** https://github.com/VarithPheng/Interactive-Recipe-Book
 
-<!-- TODO(user): team member names (and student IDs if required) -->
+## Team
 
-| Name | Role |
-| ---- | ---- |
-|      |      |
-
-## Screenshots
-
-| Browse | Recipe detail |
-| ------ | ------------- |
-| ![Browse page with recipe grid and filters](docs/screenshots/browse.webp) | ![Recipe detail page with ingredients, servings scaler and steps](docs/screenshots/detail.webp) |
-
-| Add a recipe | Mobile (375 px) |
-| ------------ | --------------- |
-| ![Recipe form](docs/screenshots/form.webp) | ![Browse on a phone](docs/screenshots/mobile-browse.webp) ![Recipe detail on a phone](docs/screenshots/mobile-detail.webp) |
-
-## Features
-
-| #   | Feature                                                                                                   | Page             | Done |
-| --- | --------------------------------------------------------------------------------------------------------- | ---------------- | ---- |
-| F1  | Six starter recipes load on first visit                                                                   | Browse           | ✅   |
-| F2  | Title search that waits 300 ms after you stop typing (`useDebounce`); filters are kept in the URL, so Back, refresh and shared links keep them | Browse | ✅ |
-| F3  | Category filter: All plus 7 categories                                                                    | Browse           | ✅   |
-| F4  | Ingredient filter: pick ingredients from a list; recipes must contain every one (include only)           | Browse           | ✅   |
-| F5  | Sort by newest, quickest or top rated                                                                     | Browse           | ✅   |
-| F6  | "Recommended" badge on recipes the team picked (set in the database)                                      | Browse, Detail   | ✅   |
-| F7  | Servings scaler; amounts scale and round to 2 decimals                                                    | Detail           | ✅   |
-| F8  | Add a recipe with inline validation, success toast and redirect                                           | Form             | ✅   |
-| F9  | Edit your own recipes (pre-filled form)                                                                   | Form             | ✅   |
-| F10 | Delete your own recipes after a confirmation dialog; starter recipes show a lock badge and no buttons     | Detail           | ✅   |
-| F11 | Photo upload: pick any photo (phones included), preview, compress to JPEG in the browser, upload to Cloudflare R2 | Form             | ✅   |
-| F12 | Favorite heart on cards and detail page; Favorites page; saved across refreshes                           | Detail, Favorites | ✅  |
-| F13 | 1 to 5 star ratings, one per device; average and count on cards; your own rating remembered               | Detail, Browse   | ✅   |
-| F14 | "Copy link" puts the recipe's full URL on the clipboard                                                   | Detail           | ✅   |
-| F15 | ~~Dark mode~~: removed by team decision; the app uses one light theme                                     | n/a              | ➖   |
-| F16 | Responsive layout: 1, 2, 3 or 4 columns; tested at 375, 768 and 1280 px                                   | All              | ✅   |
-| F17 | Skeleton loading states matched to each page, error panel with retry, empty states, toasts                | All              | ✅   |
-| F18 | Shopping list: add a recipe's ingredients at the chosen servings; same ingredients merge; select, remove (with undo), copy as text | Detail, Shopping list | ✅ |
-| F19 | Weekly meal planner: plan recipes on Monday to Sunday (from the planner or a recipe page), change servings per meal, remove with undo, today highlighted, cooking time summary, send the whole week to the shopping list | Detail, Meal planner | ✅ |
-
-Pages: Browse (`/`), Recipe detail (`/recipes/:id`), Add and edit (`/recipes/new`, `/recipes/:id/edit`), Favorites (`/favorites`), Meal planner (`/planner`), Shopping list (`/shopping-list`), and a not-found page for any other URL. Every page has a footer with category links, quick actions and the repository link.
+- Pheng Varith
+- LIM Chuosrun
+- TE Pirakdore
 
 ## Tech stack
 
@@ -61,70 +25,34 @@ Pages: Browse (`/`), Recipe detail (`/recipes/:id`), Add and edit (`/recipes/new
 | Hosting       | Vercel (static site plus one `/api` function)                          |
 | Tooling       | Bun, Prettier, oxlint                                                  |
 
-## Architecture
+## Protected recipes
 
-```mermaid
-flowchart LR
-  subgraph Browser
-    Pages --> RecipesContext
-    Pages --> FavoritesContext
-    Pages --> ShoppingListContext
-    Pages --> MealPlanContext
-    ShoppingListContext --> LS
-    MealPlanContext --> LS
-    RecipesContext --> API["src/api/*"]
-    FavoritesContext --> LS[(localStorage)]
-    RecipesContext --> LS
-  end
-  API -->|read, write, rate| Supabase[(Supabase Postgres)]
-  API -->|POST /api/upload| Fn[Vercel function]
-  Fn -->|presigned PUT URL| API
-  API -->|PUT photo| R2[(Cloudflare R2)]
-```
+The app has no login, so the database itself decides what the public key may change, using Row Level Security (RLS) in Supabase:
 
-### Global state (React Context)
+- Every recipe has a `can_delete` flag. The six starter recipes have `can_delete = false`, so RLS refuses to update or delete them, even when someone calls the API directly with the public key. The app shows them with a lock badge and no edit or delete buttons.
+- Recipes added through the app get `can_delete = true` and can be edited or deleted.
+- `is_featured` (shown as the "Recommended" badge) can only be set in the SQL editor. RLS rejects any insert or update that tries to set it.
+- Ratings go through the `rate_recipe` database function, one per device and recipe. The ratings table cannot be read or written directly.
+- Photo uploads use a presigned URL from a Vercel function, signed for one JPEG of the exact size (2 MB at most) and valid for 60 seconds. The R2 keys never reach the browser.
 
-| Context            | What it owns                                                                                       | Why it is global                                                                 |
-| ------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `RecipesContext`   | All recipes, loading/error status (`useReducer`), and this device's own ratings                    | Browse, Detail, Form and Favorites all read the same list, so it is fetched once |
-| `FavoritesContext` | The ids of favorite recipes, saved in localStorage and kept in sync across open tabs               | The heart appears on cards, the detail page and the Favorites page               |
-| `ShoppingListContext` | Shopping list lines (merged by ingredient name and unit, with a selected flag), saved in localStorage and kept in sync across open tabs | The Detail page adds to it; the Shopping list page reads and edits it |
-| `MealPlanContext` | The week's planned meals (day, recipe id, servings), saved in localStorage; a `useEffect` drops meals whose recipe was deleted | The Detail page adds to it; the Meal planner page reads and edits it and sends it to the shopping list |
-
-`RecipesContext` loads recipes in a `useEffect` and exposes `reload()` for the retry button. Creating and editing wait for the server. Deleting and rating update the screen straight away and roll back with an error toast if the server refuses. Filtering and sorting happen in the browser with `useMemo`. The filters are read from the URL (`useSearchParams`), so they survive Back, refresh and sharing.
-
-### Custom hooks
-
-| Hook                        | Purpose                                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `useLocalStorage(key, initial)` | `useState` that reads from localStorage once and writes back in a `useEffect`; bad JSON falls back to `initial`. A second `useEffect` listens for the `storage` event so other open tabs stay in sync |
-| `useDebounce(value, ms)`    | Returns the value only after it stops changing, used for search                                          |
-| `useImageUpload()`          | Validates, compresses to JPEG, makes a preview URL (revoked in the effect cleanup) and starts the upload as soon as a photo is picked |
-
-### Security without login
-
-There is no login, so the database enforces ownership itself:
-
-- The six starter recipes have `can_delete = false`. Row Level Security blocks updating or deleting them with the public key, even when calling the API directly.
-- Recipes added through the app have `can_delete = true` and can be edited or deleted.
-- Ratings can only be written through the `rate_recipe` function, one per device and recipe. The ratings table cannot be read or written directly.
-- The R2 keys stay on the server. The browser gets a presigned upload URL that is signed for one JPEG of the exact size (2 MB at most) and expires after 60 seconds. Compressing in the browser also removes photo metadata such as location.
+**Limitation and next step.** Without accounts, anyone can edit or delete a recipe added through the app. The rules are written so accounts can be added later without changing the app's structure: Supabase Auth would add an `owner_id` column (defaulting to the signed-in user), the RLS checks would change from `can_delete = true` to `owner_id = auth.uid()`, and ratings and favorites would be keyed by the user instead of the device.
 
 ## Project structure
 
 ```
 api/upload.ts            Vercel function: presigned R2 upload URL
-supabase/                SQL: schema and policies, seed data, seed photo path update
+supabase/                SQL: schema, policies and seed data
 src/
   App.tsx, main.tsx      Routes and providers
   pages/                 Browse, RecipeDetail, RecipeForm, Favorites, MealPlan, ShoppingList, NotFound
-  components/layout/     Layout, Navbar, Footer
-  components/recipe/     Card, grid, filters, form, photo picker, stars, skeletons, ...
-  components/planner/    DayCard (one day of the meal plan)
+  components/layout/     Layout, Navbar, Footer, ErrorBoundary
+  components/recipe/     Card, grid, filters, form rows, photo picker, stars, skeletons, ...
+  components/planner/    DayRow, RecipePicker (meal planner)
   components/ui/         shadcn/ui components
   context/               RecipesContext, FavoritesContext, ShoppingListContext, MealPlanContext
-  hooks/                 useLocalStorage, useDebounce, useImageUpload
-  lib/                   types, filters, formatting, image resizing, Supabase client, page loaders
+  hooks/                 useLocalStorage, useDebounce, useImageUpload, useDocumentTitle
+  lib/                   types, filters, formatting, shopping list and meal plan rules, image resizing,
+                         form conversions, Supabase client, page loaders
   api/                   recipes, ratings, upload
 ```
 
@@ -181,16 +109,6 @@ You need [Bun](https://bun.sh), a [Supabase](https://supabase.com) project, a [C
 | `bun run format`       | Format everything with Prettier                    |
 | `bun run format:check` | Check formatting without changing files            |
 | `bun run preview`      | Serve the production build                         |
-
-## Deployment
-
-Vercel builds the site with `bun run build`. Set all seven environment variables in the Vercel project, then redeploy. `vercel.json` sends page URLs to `index.html`, so refreshing a deep link such as `/recipes/<id>` works.
-
-## Quality checks
-
-- Lighthouse on the production build: performance 90 to 100, accessibility 100, best practices 100, SEO 100.
-- No layout shift on any page (CLS 0 on mobile and desktop): each page has a skeleton with the same layout as the loaded page.
-- Every page except Browse is loaded on first visit (`React.lazy`), so the first page load stays small.
 
 ## Photo credits
 

@@ -1,16 +1,16 @@
 // Ingredient filter: pick from the ingredients used in recipes. Recipes must contain every picked ingredient.
-import { XIcon } from 'lucide-react'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { capitalize } from '@/lib/format'
+import { XIcon } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { capitalize } from '@/lib/format';
 
 type Props = {
-  options: string[]
-  selected: string[]
-  onChange: (names: string[]) => void
-}
+  options: string[];
+  selected: string[];
+  onChange: (names: string[]) => void;
+};
 
 export function IngredientChips({ options, selected, onChange }: Props) {
-  const remaining = options.filter((o) => !selected.includes(o))
+  const remaining = options.filter((o) => !selected.includes(o));
 
   return (
     <div className="flex flex-col gap-1">
@@ -54,5 +54,5 @@ export function IngredientChips({ options, selected, onChange }: Props) {
         </ul>
       )}
     </div>
-  )
+  );
 }

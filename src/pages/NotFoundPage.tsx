@@ -1,10 +1,10 @@
 // Shown for any unknown route.
-import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 export function NotFoundPage() {
-  useDocumentTitle('Page not found')
+  useDocumentTitle('Page not found');
 
   return (
     <section className="py-16">
@@ -14,5 +14,5 @@ export function NotFoundPage() {
         <Link to="/">Browse recipes</Link>
       </Button>
     </section>
-  )
+  );
 }

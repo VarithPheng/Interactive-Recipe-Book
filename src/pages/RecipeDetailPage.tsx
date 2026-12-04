@@ -1,48 +1,47 @@
-// One recipe: photo, ingredients scaled by servings (added to the shopping list or the meal plan), steps, favorite and share.
-// Own recipes get edit/delete; protected ones show only the lock badge. Anyone can rate once per device.
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeftIcon, ClockIcon } from 'lucide-react'
-import { AddToListButton } from '@/components/recipe/AddToListButton'
-import { AddToPlanSelect } from '@/components/recipe/AddToPlanSelect'
-import { FavoriteButton } from '@/components/recipe/FavoriteButton'
-import { LoadError } from '@/components/recipe/LoadError'
-import { RatingSummary } from '@/components/recipe/RatingSummary'
-import { RecipeActions } from '@/components/recipe/RecipeActions'
-import { RecipeBadges } from '@/components/recipe/RecipeBadges'
-import { RecipeNotFound } from '@/components/recipe/RecipeNotFound'
-import { RecipePhoto } from '@/components/recipe/RecipePhoto'
-import { ServingsScaler } from '@/components/recipe/ServingsScaler'
-import { ShareButton } from '@/components/recipe/ShareButton'
-import { DetailSkeleton } from '@/components/recipe/Skeletons'
-import { StarRating } from '@/components/recipe/StarRating'
-import { useRecipes } from '@/context/RecipesContext'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { formatAmount, formatMinutes } from '@/lib/format'
-import type { Recipe } from '@/lib/types'
+// Recipe detail: photo, ingredients with servings scaler, steps, rating, favorite and share; edit/delete for own recipes.
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeftIcon, ClockIcon } from 'lucide-react';
+import { AddToListButton } from '@/components/recipe/AddToListButton';
+import { AddToPlanSelect } from '@/components/recipe/AddToPlanSelect';
+import { FavoriteButton } from '@/components/recipe/FavoriteButton';
+import { LoadError } from '@/components/recipe/LoadError';
+import { RatingSummary } from '@/components/recipe/RatingSummary';
+import { RecipeActions } from '@/components/recipe/RecipeActions';
+import { RecipeBadges } from '@/components/recipe/RecipeBadges';
+import { RecipeNotFound } from '@/components/recipe/RecipeNotFound';
+import { RecipePhoto } from '@/components/recipe/RecipePhoto';
+import { ServingsScaler } from '@/components/recipe/ServingsScaler';
+import { ShareButton } from '@/components/recipe/ShareButton';
+import { DetailSkeleton } from '@/components/recipe/Skeletons';
+import { StarRating } from '@/components/recipe/StarRating';
+import { useRecipes } from '@/context/RecipesContext';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { formatAmount, formatMinutes } from '@/lib/format';
+import type { Recipe } from '@/lib/types';
 
 export function RecipeDetailPage() {
-  const { id = '' } = useParams()
-  const { status, error, reload, getRecipe } = useRecipes()
-  const recipe = getRecipe(id)
+  const { id = '' } = useParams();
+  const { status, error, reload, getRecipe } = useRecipes();
+  const recipe = getRecipe(id);
 
-  useDocumentTitle(recipe?.title ?? 'Recipe')
+  useDocumentTitle(recipe?.title ?? 'Recipe');
 
-  if (status === 'loading') return <DetailSkeleton />
-  if (status === 'error') return <LoadError error={error} onRetry={reload} />
-  if (!recipe) return <RecipeNotFound />
+  if (status === 'loading') return <DetailSkeleton />;
+  if (status === 'error') return <LoadError error={error} onRetry={reload} />;
+  if (!recipe) return <RecipeNotFound />;
 
   // key resets the servings state when moving to a different recipe.
-  return <RecipeDetail key={recipe.id} recipe={recipe} />
+  return <RecipeDetail key={recipe.id} recipe={recipe} />;
 }
 
 function RecipeDetail({ recipe }: { recipe: Recipe }) {
-  const { rate, myRating } = useRecipes()
-  const baseServings = recipe.servings ?? 1
-  const [servings, setServings] = useState(baseServings)
-  const [rateError, setRateError] = useState<string | null>(null)
-  const factor = servings / baseServings
-  const time = formatMinutes(recipe.prepMinutes)
+  const { rate, myRating } = useRecipes();
+  const baseServings = recipe.servings ?? 1;
+  const [servings, setServings] = useState(baseServings);
+  const [rateError, setRateError] = useState<string | null>(null);
+  const factor = servings / baseServings;
+  const time = formatMinutes(recipe.prepMinutes);
 
   return (
     <article>
@@ -139,5 +138,5 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
         </section>
       </div>
     </article>
-  )
+  );
 }

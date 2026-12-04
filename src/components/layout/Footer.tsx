@@ -1,35 +1,34 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowUpIcon, PlusIcon, ShuffleIcon } from 'lucide-react'
-import { useRecipes } from '@/context/RecipesContext'
-import { loadFormPage } from '@/lib/pages'
-import { CATEGORIES } from '@/lib/types'
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowUpIcon, PlusIcon, ShuffleIcon } from 'lucide-react';
+import { useRecipes } from '@/context/RecipesContext';
+import { loadFormPage } from '@/lib/pages';
+import { CATEGORIES } from '@/lib/types';
 
-const currentYear = new Date().getFullYear()
+const currentYear = new Date().getFullYear();
 
 const actionClass =
-  'inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40'
+  'inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40';
 
 export function Footer() {
-  const { items } = useRecipes()
-  const navigate = useNavigate()
-  const preloadForm = () => void loadFormPage()
+  const { items } = useRecipes();
+  const navigate = useNavigate();
+  const preloadForm = () => void loadFormPage();
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleSurpriseMe = () => {
-    if (items.length === 0) return
-    const random = items[Math.floor(Math.random() * items.length)]
-    navigate(`/recipes/${random.id}`)
-    scrollToTop()
-  }
+    if (items.length === 0) return;
+    const random = items[Math.floor(Math.random() * items.length)];
+    navigate(`/recipes/${random.id}`);
+    scrollToTop();
+  };
 
   return (
     <footer className="mt-auto border-t border-border bg-background">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {/* Column 1: Brand + Live Count */}
           <div className="space-y-3">
             <Link to="/" className="font-heading text-lg font-semibold tracking-tight text-primary">
               Recipe Book
@@ -44,7 +43,6 @@ export function Footer() {
             )}
           </div>
 
-          {/* Column 2: Browse by Category */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">Categories</h3>
             <nav aria-label="Recipe categories" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
@@ -61,7 +59,6 @@ export function Footer() {
             </nav>
           </div>
 
-          {/* Column 3: Quick Actions */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">Quick Actions</h3>
             <div className="mt-3 flex flex-col items-start gap-2.5">
@@ -89,7 +86,6 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar */}
         <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-border/60 pt-6 text-xs text-muted-foreground/70 sm:flex-row">
           <p>&copy; {currentYear} Recipe Book</p>
           <a
@@ -103,5 +99,5 @@ export function Footer() {
         </div>
       </div>
     </footer>
-  )
+  );
 }
