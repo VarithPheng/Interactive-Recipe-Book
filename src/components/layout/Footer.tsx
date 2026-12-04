@@ -2,16 +2,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpIcon, PlusIcon, ShuffleIcon } from 'lucide-react'
 import { useRecipes } from '@/context/RecipesContext'
 import { loadFormPage } from '@/lib/pages'
+import { CATEGORIES } from '@/lib/types'
 
-const CATEGORIES = [
-  'Breakfast',
-  'Main',
-  'Soup',
-  'Salad',
-  'Dessert',
-  'Snack',
-  'Drink',
-] as const
+const currentYear = new Date().getFullYear()
 
 const actionClass =
   'inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40'
@@ -19,7 +12,6 @@ const actionClass =
 export function Footer() {
   const { items } = useRecipes()
   const navigate = useNavigate()
-  const currentYear = new Date().getFullYear()
   const preloadForm = () => void loadFormPage()
 
   const scrollToTop = () => {
@@ -39,33 +31,23 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {/* Column 1: Brand + Live Count */}
           <div className="space-y-3">
-            <Link
-              to="/"
-              className="font-heading text-lg font-semibold tracking-tight text-primary"
-            >
+            <Link to="/" className="font-heading text-lg font-semibold tracking-tight text-primary">
               Recipe Book
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Save, rate, scale servings, and turn your favorite dishes into an
-              instant shopping list.
+              Save, rate, scale servings, and turn your favorite dishes into an instant shopping list.
             </p>
             {items.length > 0 && (
               <p className="text-xs font-medium text-muted-foreground/80">
-                {items.length} {items.length === 1 ? 'recipe' : 'recipes'} in
-                the collection
+                {items.length} {items.length === 1 ? 'recipe' : 'recipes'} in the collection
               </p>
             )}
           </div>
 
           {/* Column 2: Browse by Category */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-              Categories
-            </h3>
-            <nav
-              aria-label="Recipe categories"
-              className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2"
-            >
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">Categories</h3>
+            <nav aria-label="Recipe categories" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
               {CATEGORIES.map((category) => (
                 <Link
                   key={category}
@@ -81,16 +63,9 @@ export function Footer() {
 
           {/* Column 3: Quick Actions */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-              Quick Actions
-            </h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">Quick Actions</h3>
             <div className="mt-3 flex flex-col items-start gap-2.5">
-              <button
-                type="button"
-                onClick={handleSurpriseMe}
-                disabled={items.length === 0}
-                className={actionClass}
-              >
+              <button type="button" onClick={handleSurpriseMe} disabled={items.length === 0} className={actionClass}>
                 <ShuffleIcon className="h-4 w-4" aria-hidden="true" />
                 Surprise me
               </button>
@@ -106,11 +81,7 @@ export function Footer() {
                 Add a recipe
               </Link>
 
-              <button
-                type="button"
-                onClick={scrollToTop}
-                className={actionClass}
-              >
+              <button type="button" onClick={scrollToTop} className={actionClass}>
                 <ArrowUpIcon className="h-4 w-4" aria-hidden="true" />
                 Back to top
               </button>
