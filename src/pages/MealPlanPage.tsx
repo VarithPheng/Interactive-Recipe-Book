@@ -2,9 +2,10 @@
 // Add recipes per day here or from a recipe page, change servings, remove with undo,
 // and send the whole week's ingredients to the shopping list in one click.
 // The week view and its summary are derived from the plan and the recipe list with useMemo (rules in lib/meal-plan).
+// Days with meals can be collapsed one by one or all at once; which days are collapsed is saved on this device.
 import { useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarDaysIcon, ShoppingCartIcon } from 'lucide-react'
+import { CalendarDaysIcon, ChevronsDownUpIcon, ChevronsUpDownIcon, ShoppingCartIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { DayRow } from '@/components/planner/DayRow'
@@ -13,6 +14,7 @@ import { MealPlanSkeleton, PLANNER_LIST_CLASSES } from '@/components/recipe/Skel
 import { useMealPlan } from '@/context/MealPlanContext'
 import { useRecipes } from '@/context/RecipesContext'
 import { useShoppingList } from '@/context/ShoppingListContext'
+import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { DAYS, groupByDay, summarize, todayIndex, type DayIndex } from '@/lib/meal-plan'
 import { loadShoppingListPage } from '@/lib/pages'
 
@@ -35,6 +37,13 @@ export function MealPlanPage() {
   const week = useMemo(() => groupByDay(meals, getRecipe), [meals, getRecipe])
   const summary = useMemo(() => summarize(week), [week])
   const mealCount = summary.planned.length
+
+  // Collapsed days. A day only shows as collapsed while it has meals (DayRow checks).
+  const [collapsed, setCollapsed] = useLocalStorage<DayIndex[]>('recipebook:meal-plan-collapsed:v1', [])
+  const plannedDays = week.flatMap((entries, i) => (entries.length > 0 ? [i as DayIndex] : []))
+  const allCollapsed = plannedDays.length > 0 && plannedDays.every((d) => collapsed.includes(d))
+  const toggleDay = (day: DayIndex) =>
+    setCollapsed((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]))
 
   // Every removal keeps a copy of the plan so the toast can put it back.
   function removeWithUndo(message: string, change: () => void) {
@@ -79,6 +88,15 @@ export function MealPlanPage() {
         >
           Clear week
         </Button>
+        <Button
+          variant="ghost"
+          className="ml-auto"
+          disabled={mealCount === 0}
+          onClick={() => setCollapsed(allCollapsed ? [] : plannedDays)}
+        >
+          {allCollapsed ? <ChevronsUpDownIcon aria-hidden="true" /> : <ChevronsDownUpIcon aria-hidden="true" />}
+          {allCollapsed ? 'Expand all' : 'Collapse all'}
+        </Button>
       </div>
 
       <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
@@ -105,6 +123,8 @@ export function MealPlanPage() {
               entries={entries}
               recipes={byTitle}
               isToday={day === today}
+              collapsed={collapsed.includes(day)}
+              onToggle={() => toggleDay(day)}
               onAdd={(recipe) => addMeal(day, recipe.id, recipe.servings ?? 1)}
               onServings={({ meal }, n) => setServings(meal.id, n)}
               onRemove={({ meal, recipe }) =>

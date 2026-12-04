@@ -195,6 +195,7 @@ export function MealPlanSkeleton() {
       <div className="mt-8 flex flex-wrap gap-2">
         <Skeleton className="h-8 w-52" />
         <Skeleton className="h-8 w-24" />
+        <Skeleton className="ml-auto h-8 w-28" />
       </div>
       <Skeleton className="mt-4 h-5 w-48" />
       <ol className={PLANNER_LIST_CLASSES}>

@@ -1,8 +1,10 @@
 // One day of the meal plan as a row of the week list: day name, its planned meals, and a picker to add a recipe.
 // Desktop: three columns (day | meals | picker), so an empty day stays one line and a busy day only grows its own row.
 // Phones: the three parts stack. It only displays; every change goes back to the page through the on* callbacks.
+// A day with meals can be collapsed to one line ("3 meals planned"): the day name is the toggle, and while
+// collapsed the whole row is clickable, so a finished week fits on one screen.
 import { Link } from 'react-router-dom'
-import { MinusIcon, PlusIcon, XIcon } from 'lucide-react'
+import { ChevronDownIcon, MinusIcon, PlusIcon, XIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { RecipePhoto } from '@/components/recipe/RecipePhoto'
@@ -17,38 +19,67 @@ type Props = {
   entries: PlannedRecipe[]
   recipes: Recipe[] // every recipe, sorted by title, for the add picker
   isToday: boolean
+  collapsed: boolean // only honoured when the day has meals
+  onToggle: () => void
   onAdd: (recipe: Recipe) => void
   onServings: (entry: PlannedRecipe, servings: number) => void
   onRemove: (entry: PlannedRecipe) => void
 }
 
-export function DayRow({ day, entries, recipes, isToday, onAdd, onServings, onRemove }: Props) {
+export function DayRow({ day, entries, recipes, isToday, collapsed, onToggle, onAdd, onServings, onRemove }: Props) {
   const name = DAYS[day]
   const details = describeDay(entries)
+  const canCollapse = entries.length > 0
+  const isCollapsed = canCollapse && collapsed
+  const contentId = `day-${day}-meals`
+  const count = `${entries.length} ${entries.length === 1 ? 'meal' : 'meals'} planned`
 
   return (
     <li
       aria-labelledby={`day-${day}`}
       aria-current={isToday ? 'date' : undefined}
       className={cn(
-        'grid gap-3 p-4 md:grid-cols-[7rem_minmax(0,1fr)_12rem] lg:grid-cols-[10rem_minmax(0,1fr)_14rem] md:items-start md:gap-6',
+        'relative grid gap-3 p-4 md:grid-cols-[7rem_minmax(0,1fr)_12rem] lg:grid-cols-[10rem_minmax(0,1fr)_14rem] md:items-start md:gap-6',
         isToday && 'bg-muted/60',
+        isCollapsed && 'gap-1 transition-colors hover:bg-muted/40',
       )}
     >
       <div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h2 id={`day-${day}`} className="font-heading text-lg leading-8 font-semibold">
-            {name}
+            {canCollapse ? (
+              <button
+                type="button"
+                aria-expanded={!isCollapsed}
+                aria-controls={isCollapsed ? undefined : contentId}
+                onClick={onToggle}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                  // Collapsed: stretch the click target over the whole row.
+                  isCollapsed && 'after:absolute after:inset-0',
+                )}
+              >
+                {name}
+                <ChevronDownIcon
+                  aria-hidden="true"
+                  className={cn('size-4 text-muted-foreground transition-transform', isCollapsed && '-rotate-90')}
+                />
+              </button>
+            ) : (
+              name
+            )}
           </h2>
           {isToday && <Badge variant="secondary">Today</Badge>}
         </div>
-        {details && <p className="text-xs text-muted-foreground">{details}</p>}
+        {details && !isCollapsed && <p className="text-xs text-muted-foreground">{details}</p>}
       </div>
 
-      {entries.length === 0 ? (
+      {isCollapsed ? (
+        <p className="text-sm text-muted-foreground md:col-span-2 md:leading-8">{count}</p>
+      ) : entries.length === 0 ? (
         <p className="text-sm text-muted-foreground md:leading-8">Nothing planned.</p>
       ) : (
-        <ul className="grid gap-2 xl:grid-cols-2">
+        <ul id={contentId} className="grid gap-2 xl:grid-cols-2">
           {entries.map((entry) => (
             <MealItem
               key={entry.meal.id}
@@ -61,7 +92,7 @@ export function DayRow({ day, entries, recipes, isToday, onAdd, onServings, onRe
         </ul>
       )}
 
-      <RecipePicker recipes={recipes} dayName={name} onPick={onAdd} />
+      {!isCollapsed && <RecipePicker recipes={recipes} dayName={name} onPick={onAdd} />}
     </li>
   )
 }
