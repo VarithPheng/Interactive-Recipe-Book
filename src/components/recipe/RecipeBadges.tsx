@@ -1,7 +1,7 @@
 // Category, Recommended and protected (lock) badges for a recipe. Recommended = is_featured, set by the team in SQL.
-import { LockIcon } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import type { Recipe } from '@/lib/types'
+import { LockIcon } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import type { Recipe } from '@/lib/types';
 
 export function RecipeBadges({ recipe }: { recipe: Recipe }) {
   return (
@@ -15,5 +15,5 @@ export function RecipeBadges({ recipe }: { recipe: Recipe }) {
         </Badge>
       )}
     </div>
-  )
+  );
 }

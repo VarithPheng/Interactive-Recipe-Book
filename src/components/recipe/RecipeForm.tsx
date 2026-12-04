@@ -1,29 +1,28 @@
-// Recipe form shared by create and edit. react-hook-form handles state and validation;
-// IngredientRows and StepRows hold the repeating rows; useImageUpload handles the photo.
-import { useEffect, useRef, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import { toast } from 'sonner'
-import { Loader2Icon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
-import { useImageUpload } from '@/hooks/useImageUpload'
-import { FieldError } from './FieldError'
-import { IngredientRows } from './IngredientRows'
-import { PhotoPicker } from './PhotoPicker'
-import { StepRows } from './StepRows'
-import { errorMessage } from '@/lib/errors'
-import { isWholeNumber, toFormValues, toRecipeInput, type FormValues } from '@/lib/recipe-form'
-import { CATEGORIES, type Recipe, type RecipeInput } from '@/lib/types'
+// Recipe form for create and edit: react-hook-form, field-array rows and useImageUpload.
+import { useEffect, useRef, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { Loader2Icon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useImageUpload } from '@/hooks/useImageUpload';
+import { FieldError } from './FieldError';
+import { IngredientRows } from './IngredientRows';
+import { PhotoPicker } from './PhotoPicker';
+import { StepRows } from './StepRows';
+import { errorMessage } from '@/lib/errors';
+import { isWholeNumber, toFormValues, toRecipeInput, type FormValues } from '@/lib/recipe-form';
+import { CATEGORIES, type Recipe, type RecipeInput } from '@/lib/types';
 
 type Props = {
-  initial?: Recipe
-  submitLabel: string
-  onSubmit: (input: RecipeInput) => Promise<void>
-}
+  initial?: Recipe;
+  submitLabel: string;
+  onSubmit: (input: RecipeInput) => Promise<void>;
+};
 
-const labelClass = 'mb-1 block text-sm font-medium'
+const labelClass = 'mb-1 block text-sm font-medium';
 
 export function RecipeForm({ initial, submitLabel, onSubmit }: Props) {
   const {
@@ -31,39 +30,35 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: Props) {
     control,
     handleSubmit,
     formState: { errors, isSubmitting, submitCount },
-  } = useForm<FormValues>({ defaultValues: toFormValues(initial), mode: 'onTouched', shouldFocusError: false })
-  const photo = useImageUpload()
-  // The photo already saved on the recipe (edit mode); null once removed.
-  const [existingPhoto, setExistingPhoto] = useState<string | null>(initial?.photoUrl ?? null)
+  } = useForm<FormValues>({ defaultValues: toFormValues(initial), mode: 'onTouched', shouldFocusError: false });
+  const photo = useImageUpload();
+  const [existingPhoto, setExistingPhoto] = useState<string | null>(initial?.photoUrl ?? null);
 
   async function submit(v: FormValues) {
-    // The photo upload started when it was picked; wait for it so the recipe saves with its URL.
-    let photoUrl = existingPhoto
+    let photoUrl = existingPhoto;
     if (photo.hasNewPhoto) {
       try {
-        photoUrl = await photo.getUploadedUrl()
+        photoUrl = await photo.getUploadedUrl();
       } catch (err) {
-        toast.error(errorMessage(err, 'The photo could not be uploaded.'))
-        return
+        toast.error(errorMessage(err, 'The photo could not be uploaded.'));
+        return;
       }
     }
 
-    await onSubmit(toRecipeInput(v, photoUrl))
+    await onSubmit(toRecipeInput(v, photoUrl));
   }
 
-  // After each submit, focus the first invalid field in page order. The library's own focus order
-  // puts ingredient rows before Title, so it is turned off. Runs after React has marked the fields invalid.
-  const formRef = useRef<HTMLFormElement>(null)
+  // Focus the first invalid field in page order; the library's own order puts ingredient rows before Title.
+  const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (submitCount > 0) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-  }, [submitCount])
+    if (submitCount > 0) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [submitCount]);
 
   return (
     <form ref={formRef} onSubmit={handleSubmit(submit)} noValidate className="space-y-10">
       <fieldset className="space-y-5">
         <legend className="sr-only">Basics</legend>
 
-        {/* Desktop: title, description and details on the left, the photo beside them; the description fills the spare height so both columns end level. Phones: one column. */}
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr_auto] lg:items-start lg:gap-x-8">
           <div className="lg:col-start-1">
             <label htmlFor="title" className={labelClass}>
@@ -76,8 +71,8 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: Props) {
               {...register('title', {
                 required: 'Give the recipe a title',
                 validate: (v) => {
-                  const n = v.trim().length
-                  return (n >= 2 && n <= 80) || 'Use 2 to 80 characters'
+                  const n = v.trim().length;
+                  return (n >= 2 && n <= 80) || 'Use 2 to 80 characters';
                 },
               })}
             />
@@ -98,8 +93,8 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: Props) {
               error={photo.error}
               onSelect={photo.select}
               onRemove={() => {
-                photo.clear()
-                setExistingPhoto(null)
+                photo.clear();
+                setExistingPhoto(null);
               }}
             />
           </div>
@@ -195,5 +190,5 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: Props) {
         </Button>
       </div>
     </form>
-  )
+  );
 }

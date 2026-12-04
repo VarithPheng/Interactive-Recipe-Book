@@ -1,43 +1,41 @@
-// Top navigation with page links and a collapsible menu on small screens (Escape closes it).
-// Hovering or focusing "Add recipe" starts downloading the form's code before the click.
-import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { MenuIcon, PlusIcon, XIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { loadFormPage } from '@/lib/pages'
-import { cn } from '@/lib/utils'
+// Top navigation with a collapsible mobile menu. Hovering "Add recipe" preloads the form.
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { MenuIcon, PlusIcon, XIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { loadFormPage } from '@/lib/pages';
+import { cn } from '@/lib/utils';
 
 const LINKS = [
   { to: '/', label: 'Recipes', end: true },
   { to: '/favorites', label: 'Favorites', end: false },
   { to: '/planner', label: 'Meal planner', end: false },
   { to: '/shopping-list', label: 'Shopping list', end: false },
-]
+];
 
 function linkClass({ isActive }: { isActive: boolean }) {
   return cn(
     'rounded-md px-3 py-2 text-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
     isActive ? 'font-medium text-foreground' : 'text-muted-foreground',
-  )
+  );
 }
 
 export function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const toggleRef = useRef<HTMLButtonElement>(null)
-  const closeMenu = () => setMenuOpen(false)
-  const preloadForm = () => void loadFormPage()
+  const [menuOpen, setMenuOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => setMenuOpen(false);
+  const preloadForm = () => void loadFormPage();
 
-  // While the menu is open, Escape closes it and returns focus to the menu button.
   useEffect(() => {
-    if (!menuOpen) return
+    if (!menuOpen) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key !== 'Escape') return
-      setMenuOpen(false)
-      toggleRef.current?.focus()
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      toggleRef.current?.focus();
     }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [menuOpen])
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   return (
     <header className="border-b border-border">
@@ -92,5 +90,5 @@ export function Navbar() {
         </div>
       )}
     </header>
-  )
+  );
 }

@@ -1,6 +1,6 @@
 // Shown by the Detail and Edit pages when the id in the URL matches no recipe.
-import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 export function RecipeNotFound() {
   return (
@@ -11,5 +11,5 @@ export function RecipeNotFound() {
         <Link to="/">Browse recipes</Link>
       </Button>
     </section>
-  )
+  );
 }

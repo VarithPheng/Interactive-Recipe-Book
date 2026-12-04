@@ -1,19 +1,18 @@
-// Recipe form values and the conversions between them and a Recipe / RecipeInput.
-// Kept out of the form components so the form only deals with fields and layout.
-import type { Category, Recipe, RecipeInput, Unit } from '@/lib/types'
+// Recipe form values and the conversions to and from Recipe / RecipeInput.
+import type { Category, Recipe, RecipeInput, Unit } from '@/lib/types';
 
 export type FormValues = {
-  title: string
-  description: string
-  category: Category | ''
-  ingredients: { name: string; qty: number; unit: Unit }[]
-  steps: { text: string }[]
-  prepMinutes: number
-  servings: number
-}
+  title: string;
+  description: string;
+  category: Category | '';
+  ingredients: { name: string; qty: number; unit: Unit }[];
+  steps: { text: string }[];
+  prepMinutes: number;
+  servings: number;
+};
 
 // A blank ingredient row. qty is NaN so the number input starts empty.
-export const emptyIngredient = (): FormValues['ingredients'][number] => ({ name: '', qty: NaN, unit: 'g' })
+export const emptyIngredient = (): FormValues['ingredients'][number] => ({ name: '', qty: NaN, unit: 'g' });
 
 export function toFormValues(r?: Recipe): FormValues {
   return {
@@ -24,7 +23,7 @@ export function toFormValues(r?: Recipe): FormValues {
     steps: r?.steps.map((text) => ({ text })) ?? [{ text: '' }],
     prepMinutes: r?.prepMinutes ?? NaN,
     servings: r?.servings ?? NaN,
-  }
+  };
 }
 
 // Called after validation passed, so category is one of CATEGORIES.
@@ -38,8 +37,7 @@ export function toRecipeInput(v: FormValues, photoUrl: string | null): RecipeInp
     prepMinutes: v.prepMinutes,
     servings: v.servings,
     photoUrl,
-  }
+  };
 }
 
-// react-hook-form validate rule: true, or the message to show.
-export const isWholeNumber = (v: number) => Number.isInteger(v) || 'Use a whole number'
+export const isWholeNumber = (v: number) => Number.isInteger(v) || 'Use a whole number';

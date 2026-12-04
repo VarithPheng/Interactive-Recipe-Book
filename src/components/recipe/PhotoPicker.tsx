@@ -1,24 +1,24 @@
 // Photo field for the recipe form: choose, preview, change or remove (buttons always below the image).
-import { useRef, type ChangeEvent } from 'react'
-import { ImageIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { PHOTO_HINT } from '@/lib/image'
+import { useRef, type ChangeEvent } from 'react';
+import { ImageIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { PHOTO_HINT } from '@/lib/image';
 
 type Props = {
-  imageUrl: string | null
-  processing: boolean
-  error: string | null
-  onSelect: (file: File) => void
-  onRemove: () => void
-}
+  imageUrl: string | null;
+  processing: boolean;
+  error: string | null;
+  onSelect: (file: File) => void;
+  onRemove: () => void;
+};
 
 export function PhotoPicker({ imageUrl, processing, error, onSelect, onRemove }: Props) {
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null);
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (file) onSelect(file)
-    e.target.value = '' // allow picking the same file again
+    const file = e.target.files?.[0];
+    if (file) onSelect(file);
+    e.target.value = ''; // allow picking the same file again
   }
 
   return (
@@ -75,5 +75,5 @@ export function PhotoPicker({ imageUrl, processing, error, onSelect, onRemove }:
         </p>
       )}
     </div>
-  )
+  );
 }

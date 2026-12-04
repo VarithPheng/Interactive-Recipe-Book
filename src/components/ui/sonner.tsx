@@ -1,5 +1,5 @@
-import { Toaster as Sonner, type ToasterProps } from 'sonner'
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from 'lucide-react'
+import { Toaster as Sonner, type ToasterProps } from 'sonner';
+import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from 'lucide-react';
 
 // Theme is passed in by the app (from SettingsContext) instead of next-themes.
 const Toaster = ({ ...props }: ToasterProps) => {
@@ -24,7 +24,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{ classNames: { toast: 'cn-toast' } }}
       {...props}
     />
-  )
-}
+  );
+};
 
-export { Toaster }
+export { Toaster };

@@ -1,22 +1,22 @@
 // Browse controls: title search, category, sort and ingredient chips.
-import { SearchIcon } from 'lucide-react'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { IngredientChips } from './IngredientChips'
-import { SORT_OPTIONS, type SortKey } from '@/lib/filters'
-import { CATEGORIES, type Category } from '@/lib/types'
+import { SearchIcon } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { IngredientChips } from './IngredientChips';
+import { SORT_OPTIONS, type SortKey } from '@/lib/filters';
+import { CATEGORIES, type Category } from '@/lib/types';
 
 type Props = {
-  query: string
-  onQueryChange: (q: string) => void
-  category: Category | 'All'
-  onCategoryChange: (c: Category | 'All') => void
-  sort: SortKey
-  onSortChange: (s: SortKey) => void
-  ingredientOptions: string[]
-  ingredients: string[]
-  onIngredientsChange: (names: string[]) => void
-}
+  query: string;
+  onQueryChange: (q: string) => void;
+  category: Category | 'All';
+  onCategoryChange: (c: Category | 'All') => void;
+  sort: SortKey;
+  onSortChange: (s: SortKey) => void;
+  ingredientOptions: string[];
+  ingredients: string[];
+  onIngredientsChange: (names: string[]) => void;
+};
 
 export function FilterBar(p: Props) {
   return (
@@ -80,5 +80,5 @@ export function FilterBar(p: Props) {
 
       <IngredientChips options={p.ingredientOptions} selected={p.ingredients} onChange={p.onIngredientsChange} />
     </div>
-  )
+  );
 }

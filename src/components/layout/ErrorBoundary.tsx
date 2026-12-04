@@ -1,25 +1,24 @@
-// Catches errors while a page renders or its code loads, and shows a reload panel instead of a blank screen.
-// The usual cause is a tab left open across a new deploy: the old page files are gone, and a reload fetches the new ones.
-// A class component, because React only supports error boundaries as classes. Layout resets it on navigation via `key`.
-import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
+// Shows a reload panel instead of a blank screen when a page fails to render or its code fails to load
+// (usually a tab left open across a deploy). Error boundaries have to be class components.
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 
-type Props = { children: ReactNode }
-type State = { failed: boolean }
+type Props = { children: ReactNode };
+type State = { failed: boolean };
 
 export class ErrorBoundary extends Component<Props, State> {
-  state: State = { failed: false }
+  state: State = { failed: false };
 
   static getDerivedStateFromError(): State {
-    return { failed: true }
+    return { failed: true };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(error, info.componentStack)
+    console.error(error, info.componentStack);
   }
 
   render() {
-    if (!this.state.failed) return this.props.children
+    if (!this.state.failed) return this.props.children;
     return (
       <div role="alert" className="rounded-lg border border-border p-6">
         <h1 className="font-medium">This page couldn't be shown</h1>
@@ -30,6 +29,6 @@ export class ErrorBoundary extends Component<Props, State> {
           Reload page
         </Button>
       </div>
-    )
+    );
   }
 }

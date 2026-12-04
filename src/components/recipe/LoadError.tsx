@@ -1,5 +1,5 @@
 // Error panel with a retry button, shown when recipes fail to load.
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/button';
 
 export function LoadError({ error, onRetry }: { error: string | null; onRetry: () => void }) {
   return (
@@ -12,5 +12,5 @@ export function LoadError({ error, onRetry }: { error: string | null; onRetry: (
         Try again
       </Button>
     </div>
-  )
+  );
 }

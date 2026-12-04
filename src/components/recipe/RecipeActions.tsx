@@ -1,6 +1,6 @@
 // Edit and delete buttons for recipes created in the app. Delete asks for confirmation first.
-import { Link, useNavigate } from 'react-router-dom'
-import { PencilIcon, Trash2Icon } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom';
+import { PencilIcon, Trash2Icon } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,19 +11,19 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
-import { useRecipes } from '@/context/RecipesContext'
-import type { Recipe } from '@/lib/types'
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { useRecipes } from '@/context/RecipesContext';
+import type { Recipe } from '@/lib/types';
 
 export function RecipeActions({ recipe }: { recipe: Recipe }) {
-  const navigate = useNavigate()
-  const { remove } = useRecipes()
+  const navigate = useNavigate();
+  const { remove } = useRecipes();
 
   function handleDelete() {
-    // Removal is optimistic, so leave the page first; a failed delete puts the recipe back and shows a toast.
-    navigate('/', { replace: true })
-    void remove(recipe.id)
+    // Leave the page first: removal is optimistic, and a failed delete restores the recipe with a toast.
+    navigate('/', { replace: true });
+    void remove(recipe.id);
   }
 
   return (
@@ -56,5 +56,5 @@ export function RecipeActions({ recipe }: { recipe: Recipe }) {
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  )
+  );
 }
