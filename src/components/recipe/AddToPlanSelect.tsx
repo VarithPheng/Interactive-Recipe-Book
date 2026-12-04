@@ -3,7 +3,8 @@
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { DAYS, todayIndex, useMealPlan, type DayIndex } from '@/context/MealPlanContext'
+import { useMealPlan } from '@/context/MealPlanContext'
+import { DAYS, todayIndex, type DayIndex } from '@/lib/meal-plan'
 import { loadMealPlanPage } from '@/lib/pages'
 import type { Recipe } from '@/lib/types'
 

@@ -1,20 +1,12 @@
 // MealPlanContext: owns this device's weekly meal plan (Monday to Sunday), saved in localStorage (useLocalStorage).
 // Each planned meal is a recipe id, a day and a number of servings; the same recipe can be planned more than once.
 // It is global because the Detail page adds meals and the Meal planner page reads and edits them.
+// The day names and week-building rules are plain functions in lib/meal-plan.ts.
 // A useEffect drops meals whose recipe was deleted, once the recipe list has loaded.
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { useRecipes } from '@/context/RecipesContext'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
-
-export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const
-export type DayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6
-
-export type PlannedMeal = {
-  id: string
-  day: DayIndex
-  recipeId: string
-  servings: number
-}
+import type { DayIndex, PlannedMeal } from '@/lib/meal-plan'
 
 type MealPlanValue = {
   meals: PlannedMeal[]
@@ -27,11 +19,6 @@ type MealPlanValue = {
 }
 
 const MealPlanContext = createContext<MealPlanValue | null>(null)
-
-// Monday is 0, to match DAYS (Date.getDay() starts the week on Sunday).
-export function todayIndex(): DayIndex {
-  return ((new Date().getDay() + 6) % 7) as DayIndex
-}
 
 export function MealPlanProvider({ children }: { children: ReactNode }) {
   const [meals, setMeals] = useLocalStorage<PlannedMeal[]>('recipebook:meal-plan:v1', [])
