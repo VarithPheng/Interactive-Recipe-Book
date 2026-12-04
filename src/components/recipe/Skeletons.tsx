@@ -195,18 +195,16 @@ export function MealPlanSkeleton() {
       <div className="mt-8 flex flex-wrap gap-2">
         <Skeleton className="h-8 w-52" />
         <Skeleton className="h-8 w-24" />
-        <Skeleton className="ml-auto h-8 w-28" />
       </div>
-      <Skeleton className="mt-4 h-5 w-48" />
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <Skeleton className="h-5 w-48" />
+        <Skeleton className="h-7 w-24" />
+      </div>
       <ol className={PLANNER_LIST_CLASSES}>
         {Array.from({ length: 7 }, (_, i) => (
-          <li
-            key={i}
-            className="grid gap-3 p-4 md:grid-cols-[7rem_minmax(0,1fr)_12rem] lg:grid-cols-[10rem_minmax(0,1fr)_14rem] md:gap-6"
-          >
-            <Skeleton className="h-8 w-24" />
-            <Skeleton className="h-5 w-32 md:mt-1.5" />
-            <Skeleton className="h-8 w-full" />
+          <li key={i} className="flex items-center justify-between gap-4 p-4">
+            <Skeleton className="h-8 w-28" />
+            <Skeleton className="size-8" />
           </li>
         ))}
       </ol>

@@ -88,27 +88,32 @@ export function MealPlanPage() {
         >
           Clear week
         </Button>
-        <Button
-          variant="ghost"
-          className="ml-auto"
-          disabled={mealCount === 0}
-          onClick={() => setCollapsed(allCollapsed ? [] : plannedDays)}
-        >
-          {allCollapsed ? <ChevronsUpDownIcon aria-hidden="true" /> : <ChevronsDownUpIcon aria-hidden="true" />}
-          {allCollapsed ? 'Expand all' : 'Collapse all'}
-        </Button>
       </div>
 
-      <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
-        {summary.text}
-      </p>
+      {/* The fold toggle belongs to the day list, so it sits on the summary line right above it. */}
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {summary.text}
+        </p>
+        {mealCount > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-mr-2.5 shrink-0"
+            onClick={() => setCollapsed(allCollapsed ? [] : plannedDays)}
+          >
+            {allCollapsed ? <ChevronsUpDownIcon aria-hidden="true" /> : <ChevronsDownUpIcon aria-hidden="true" />}
+            {allCollapsed ? 'Expand all' : 'Collapse all'}
+          </Button>
+        )}
+      </div>
 
       {mealCount === 0 && (
         <div className="mt-4 flex items-start gap-3 rounded-lg border border-dashed border-border p-4 text-sm">
           <CalendarDaysIcon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <p className="text-muted-foreground">
-            Pick a recipe under any day below, or open a recipe and choose "Add to meal plan". When your week is set,
-            send all of its ingredients to the shopping list at once.
+            Press + next to a day to add a recipe, or open a recipe and choose "Add to meal plan". When your week is
+            set, send all of its ingredients to the shopping list at once.
           </p>
         </div>
       )}

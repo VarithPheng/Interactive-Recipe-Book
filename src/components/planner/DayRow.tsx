@@ -1,6 +1,6 @@
-// One day of the meal plan as a row of the week list: day name, its planned meals, and a picker to add a recipe.
-// Desktop: three columns (day | meals | picker), so an empty day stays one line and a busy day only grows its own row.
-// Phones: the three parts stack. It only displays; every change goes back to the page through the on* callbacks.
+// One day of the meal plan as a row of the week list: day name, its planned meals, and a small "+" that opens the
+// recipe search. Desktop: day | meals | +. Phones: the day name and "+" share the first line, meals go below.
+// An empty day is just its name and the "+", so empty days don't repeat any text. It only displays; every change goes back to the page through the on* callbacks.
 // A day with meals can be collapsed to one line ("3 meals planned"): the day name is the toggle, and while
 // collapsed the whole row is clickable, so a finished week fits on one screen.
 import { Link } from 'react-router-dom'
@@ -39,13 +39,13 @@ export function DayRow({ day, entries, recipes, isToday, collapsed, onToggle, on
       aria-labelledby={`day-${day}`}
       aria-current={isToday ? 'date' : undefined}
       className={cn(
-        'relative grid gap-3 p-4 md:grid-cols-[7rem_minmax(0,1fr)_12rem] lg:grid-cols-[10rem_minmax(0,1fr)_14rem] md:items-start md:gap-6',
+        'relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 p-4 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:gap-x-6',
         isToday && 'bg-muted/60',
         isCollapsed && 'gap-1 transition-colors hover:bg-muted/40',
       )}
     >
-      <div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="col-start-1 row-start-1">
+        <div className="flex items-center gap-2">
           <h2 id={`day-${day}`} className="font-heading text-lg leading-8 font-semibold">
             {canCollapse ? (
               <button
@@ -54,32 +54,39 @@ export function DayRow({ day, entries, recipes, isToday, collapsed, onToggle, on
                 aria-controls={isCollapsed ? undefined : contentId}
                 onClick={onToggle}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                   // Collapsed: stretch the click target over the whole row.
                   isCollapsed && 'after:absolute after:inset-0',
                 )}
               >
-                {name}
                 <ChevronDownIcon
                   aria-hidden="true"
-                  className={cn('size-4 text-muted-foreground transition-transform', isCollapsed && '-rotate-90')}
+                  className={cn(
+                    'size-4 shrink-0 text-muted-foreground transition-transform duration-150',
+                    isCollapsed && '-rotate-90',
+                  )}
                 />
+                {name}
               </button>
             ) : (
-              name
+              // Same width as the chevron, so every day name starts at the same place.
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-4 shrink-0" aria-hidden="true" />
+                {name}
+              </span>
             )}
           </h2>
           {isToday && <Badge variant="secondary">Today</Badge>}
         </div>
-        {details && !isCollapsed && <p className="text-xs text-muted-foreground">{details}</p>}
+        {details && !isCollapsed && <p className="pl-5.5 text-xs text-muted-foreground">{details}</p>}
       </div>
 
       {isCollapsed ? (
-        <p className="text-sm text-muted-foreground md:col-span-2 md:leading-8">{count}</p>
-      ) : entries.length === 0 ? (
-        <p className="text-sm text-muted-foreground md:leading-8">Nothing planned.</p>
-      ) : (
-        <ul id={contentId} className="grid gap-2 xl:grid-cols-2">
+        <p className="col-span-2 pl-5.5 text-sm text-muted-foreground md:col-start-2 md:row-start-1 md:pl-0 md:leading-8">
+          {count}
+        </p>
+      ) : entries.length === 0 ? null : (
+        <ul id={contentId} className="col-span-2 grid gap-2 md:col-span-1 md:col-start-2 md:row-start-1 xl:grid-cols-2">
           {entries.map((entry) => (
             <MealItem
               key={entry.meal.id}
@@ -92,7 +99,11 @@ export function DayRow({ day, entries, recipes, isToday, collapsed, onToggle, on
         </ul>
       )}
 
-      {!isCollapsed && <RecipePicker recipes={recipes} dayName={name} onPick={onAdd} />}
+      {!isCollapsed && (
+        <div className="col-start-2 row-start-1 md:col-start-3">
+          <RecipePicker recipes={recipes} dayName={name} onPick={onAdd} />
+        </div>
+      )}
     </li>
   )
 }
@@ -110,14 +121,14 @@ function MealItem({ entry: { meal, recipe }, day, onServings, onRemove }: ItemPr
         <div className="flex items-start gap-1">
           <Link
             to={`/recipes/${recipe.id}`}
-            className="line-clamp-2 min-w-0 flex-1 pt-0.5 text-sm font-medium wrap-anywhere hover:underline"
+            className="line-clamp-2 min-w-0 flex-1 text-sm leading-6 font-medium wrap-anywhere hover:underline"
           >
             {recipe.title}
           </Link>
           <Button
             variant="ghost"
             size="icon-sm"
-            className="-mt-0.5 -mr-0.5 shrink-0"
+            className="shrink-0"
             aria-label={`Remove ${recipe.title} from ${day}`}
             onClick={onRemove}
           >

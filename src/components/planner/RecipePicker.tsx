@@ -3,7 +3,7 @@
 // Follows the ARIA combobox pattern: the field controls the list and points at the highlighted option,
 // so focus stays in the field while screen readers announce the option.
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react'
-import { ChevronDownIcon, PlusIcon, SearchIcon } from 'lucide-react'
+import { PlusIcon, SearchIcon } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { RecipePhoto } from '@/components/recipe/RecipePhoto'
 import { formatMinutes } from '@/lib/format'
@@ -58,6 +58,10 @@ export function RecipePicker({ recipes, dayName, onPick }: Props) {
     } else if (e.key === 'Enter') {
       e.preventDefault()
       if (matches[active]) pick(matches[active])
+    } else if (e.key === 'Tab') {
+      // Leave the picker like Escape does: close it and put focus back on its button.
+      e.preventDefault()
+      changeOpen(false)
     }
   }
 
@@ -68,17 +72,14 @@ export function RecipePicker({ recipes, dayName, onPick }: Props) {
           type="button"
           disabled={recipes.length === 0}
           aria-label={`Add a recipe to ${dayName}`}
-          className="flex h-8 w-full items-center justify-between gap-1.5 rounded-lg border border-input bg-background py-2 pr-2 pl-2.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+          title={`Add a recipe to ${dayName}`}
+          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-expanded:bg-muted aria-expanded:text-foreground"
         >
-          <span className="inline-flex items-center gap-1.5">
-            <PlusIcon className="size-4" aria-hidden="true" />
-            Add a recipe…
-          </span>
-          <ChevronDownIcon className="size-4" aria-hidden="true" />
+          <PlusIcon className="size-4" aria-hidden="true" />
         </button>
       </PopoverTrigger>
 
-      <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] p-0">
+      <PopoverContent align="end" collisionPadding={16} className="w-80 max-w-[calc(100vw-2rem)] p-0">
         <div className="flex items-center gap-2 border-b border-border px-3">
           <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <input
