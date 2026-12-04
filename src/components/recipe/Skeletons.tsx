@@ -163,16 +163,6 @@ export function FormSkeleton({ title }: { title?: string }) {
   )
 }
 
-export function AboutSkeleton() {
-  return (
-    <section className="max-w-prose">
-      <h1 className={heading}>About</h1>
-      <Skeleton className="mt-3 h-6 w-full" />
-      <Skeleton className="mt-2 h-6 w-2/3" />
-    </section>
-  )
-}
-
 // Shopping list is read from this device, so only its code can be loading: show the static heading.
 export function ShoppingListSkeleton() {
   return (

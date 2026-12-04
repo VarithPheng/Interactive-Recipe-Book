@@ -12,7 +12,6 @@ const LINKS = [
   { to: '/favorites', label: 'Favorites', end: false },
   { to: '/planner', label: 'Meal planner', end: false },
   { to: '/shopping-list', label: 'Shopping list', end: false },
-  { to: '/about', label: 'About', end: false },
 ]
 
 function linkClass({ isActive }: { isActive: boolean }) {

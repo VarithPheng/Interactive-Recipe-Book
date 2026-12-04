@@ -32,7 +32,12 @@ export function Layout() {
         Skip to content
       </a>
       <Navbar />
-      <main ref={mainRef} id="main" tabIndex={-1} className="flex-1 mx-auto w-full max-w-6xl px-4 py-8 outline-none sm:px-6">
+      <main
+        ref={mainRef}
+        id="main"
+        tabIndex={-1}
+        className="flex-1 mx-auto w-full max-w-6xl px-4 py-8 outline-none sm:px-6"
+      >
         {/* Safety net only: each lazy route has its own layout-matched skeleton in App.tsx. */}
         <Suspense fallback={null}>
           <Outlet />

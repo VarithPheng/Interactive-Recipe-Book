@@ -5,7 +5,6 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
 import {
-  AboutSkeleton,
   DetailSkeleton,
   FavoritesSkeleton,
   FormSkeleton,
@@ -13,7 +12,6 @@ import {
   ShoppingListSkeleton,
 } from '@/components/recipe/Skeletons'
 import {
-  loadAboutPage,
   loadDetailPage,
   loadFavoritesPage,
   loadFormPage,
@@ -28,7 +26,6 @@ const RecipeFormPage = lazy(() => loadFormPage().then((m) => ({ default: m.Recip
 const FavoritesPage = lazy(() => loadFavoritesPage().then((m) => ({ default: m.FavoritesPage })))
 const ShoppingListPage = lazy(() => loadShoppingListPage().then((m) => ({ default: m.ShoppingListPage })))
 const MealPlanPage = lazy(() => loadMealPlanPage().then((m) => ({ default: m.MealPlanPage })))
-const AboutPage = lazy(() => loadAboutPage().then((m) => ({ default: m.AboutPage })))
 const NotFoundPage = lazy(() => loadNotFoundPage().then((m) => ({ default: m.NotFoundPage })))
 
 function Lazy({ fallback, children }: { fallback: ReactNode; children: ReactNode }) {
@@ -85,14 +82,6 @@ export function App() {
           element={
             <Lazy fallback={<MealPlanSkeleton />}>
               <MealPlanPage />
-            </Lazy>
-          }
-        />
-        <Route
-          path="about"
-          element={
-            <Lazy fallback={<AboutSkeleton />}>
-              <AboutPage />
             </Lazy>
           }
         />

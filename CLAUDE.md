@@ -45,7 +45,7 @@ Course project, 100 points. Requirements:
 - **No offline cache.** If the API fails, show an error state with a retry button.
 - **Filtering and sorting are client-side.** Fetch all recipes once, then filter with `useMemo`.
 
-## Pages and routes (7 pages + 404)
+## Pages and routes (6 pages + 404)
 
 | Route | Page | Purpose |
 | --- | --- | --- |
@@ -55,10 +55,9 @@ Course project, 100 points. Requirements:
 | `/favorites` | `FavoritesPage` | Recipes favorited on this device |
 | `/planner` | `MealPlanPage` | Monday to Sunday plan; add recipes per day, servings per meal, remove with undo, send the week to the shopping list |
 | `/shopping-list` | `ShoppingListPage` | Ingredients added from recipes, merged; select, remove (with undo), copy as text |
-| `/about` | `AboutPage` | Project info, team, repo link |
 | `*` | `NotFoundPage` | Not-found state |
 
-All pages render inside a `Layout` (navbar with links, mobile menu, `<Outlet/>`). Set `document.title` per page in a `useEffect`.
+All pages render inside a `Layout` (navbar with links, mobile menu, `<Outlet/>`, and a `Footer` with category links, quick actions and the repo link). The About page was removed by team decision; the footer carries the repo link. Set `document.title` per page in a `useEffect`.
 
 ## Feature checklist (acceptance criteria)
 
@@ -295,9 +294,9 @@ recipe-book/
 ├─ public/
 ├─ src/
 │  ├─ main.tsx, App.tsx
-│  ├─ pages/        BrowsePage, RecipeDetailPage, RecipeFormPage, FavoritesPage, MealPlanPage, ShoppingListPage, AboutPage, NotFoundPage
+│  ├─ pages/        BrowsePage, RecipeDetailPage, RecipeFormPage, FavoritesPage, MealPlanPage, ShoppingListPage, NotFoundPage
 │  ├─ components/
-│  │  ├─ layout/    Layout, Navbar
+│  │  ├─ layout/    Layout, Navbar, Footer
 │  │  ├─ recipe/    RecipeCard, RecipeGrid, FilterBar, IngredientChips, StarRating, ServingsScaler, PhotoPicker
 │  │  └─ ui/        (shadcn)
 │  ├─ context/      RecipesContext, FavoritesContext, ShoppingListContext, MealPlanContext

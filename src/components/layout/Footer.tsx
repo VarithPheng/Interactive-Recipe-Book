@@ -1,62 +1,105 @@
-// Site footer with copyright, links, and a subtle top border matching the navbar.
-import { Link } from 'react-router-dom'
-import { HeartIcon, BookOpenIcon, GitBranchIcon } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowUpIcon, PlusIcon, ShuffleIcon } from 'lucide-react'
+import { useRecipes } from '@/context/RecipesContext'
+import { loadFormPage } from '@/lib/pages'
+import { CATEGORIES } from '@/lib/types'
+
+const currentYear = new Date().getFullYear()
+
+const actionClass =
+  'inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40'
 
 export function Footer() {
-  const currentYear = new Date().getFullYear()
+  const { items } = useRecipes()
+  const navigate = useNavigate()
+  const preloadForm = () => void loadFormPage()
 
-  const footerLinkClass = cn(
-    'text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 rounded-md px-2 py-1',
-  )
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleSurpriseMe = () => {
+    if (items.length === 0) return
+    const random = items[Math.floor(Math.random() * items.length)]
+    navigate(`/recipes/${random.id}`)
+    scrollToTop()
+  }
 
   return (
-    <footer className="border-t border-border mt-auto">
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-          {/* Copyright and tagline */}
-          <div className="flex flex-col items-center gap-1 text-center sm:items-start">
-            <p className="text-sm text-muted-foreground">
-              &copy; {currentYear} Recipe Book. Built for a university frontend course.
-            </p>
-            <p className="text-xs text-muted-foreground/70">
-              A public recipe book where anyone can browse, add, and rate recipes.
-            </p>
-          </div>
-
-          {/* Navigation links */}
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-3">
-            <Link to="/about" className={footerLinkClass}>
-              About
-            </Link>
-            <Link to="/favorites" className={footerLinkClass}>
-              Favorites
-            </Link>
-            <Link to="/shopping-list" className={footerLinkClass}>
-              Shopping List
-            </Link>
-          </nav>
-
-          {/* Social/attribution icons */}
-          <div className="flex items-center gap-3 text-muted-foreground/60" aria-label="Made with">
-            <span className="flex items-center gap-1 text-xs" aria-label="Made with care">
-              <HeartIcon className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />
-              Made with care
-            </span>
-            <span className="flex items-center gap-1 text-xs" aria-label="Recipe book">
-              <BookOpenIcon className="h-3.5 w-3.5" aria-hidden="true" />
+    <footer className="mt-auto border-t border-border bg-background">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Column 1: Brand + Live Count */}
+          <div className="space-y-3">
+            <Link to="/" className="font-heading text-lg font-semibold tracking-tight text-primary">
               Recipe Book
-            </span>
-            <a
-              href="https://github.com/VarithPheng/Interactive-Recipe-Book"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground/60 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 rounded-full p-1"
-              aria-label="View on GitHub"
-            >
-              <GitBranchIcon className="h-4.5 w-4.5" aria-hidden="true" />
-            </a>
+            </Link>
+            <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+              Save, rate, scale servings, and turn your favorite dishes into an instant shopping list.
+            </p>
+            {items.length > 0 && (
+              <p className="text-xs font-medium text-muted-foreground/80">
+                {items.length} {items.length === 1 ? 'recipe' : 'recipes'} in the collection
+              </p>
+            )}
           </div>
+
+          {/* Column 2: Browse by Category */}
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">Categories</h3>
+            <nav aria-label="Recipe categories" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
+              {CATEGORIES.map((category) => (
+                <Link
+                  key={category}
+                  to={`/?category=${encodeURIComponent(category)}`}
+                  onClick={scrollToTop}
+                  className="rounded-md text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {category}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {/* Column 3: Quick Actions */}
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">Quick Actions</h3>
+            <div className="mt-3 flex flex-col items-start gap-2.5">
+              <button type="button" onClick={handleSurpriseMe} disabled={items.length === 0} className={actionClass}>
+                <ShuffleIcon className="h-4 w-4" aria-hidden="true" />
+                Surprise me
+              </button>
+
+              <Link
+                to="/recipes/new"
+                onMouseEnter={preloadForm}
+                onFocus={preloadForm}
+                onClick={scrollToTop}
+                className={actionClass}
+              >
+                <PlusIcon className="h-4 w-4" aria-hidden="true" />
+                Add a recipe
+              </Link>
+
+              <button type="button" onClick={scrollToTop} className={actionClass}>
+                <ArrowUpIcon className="h-4 w-4" aria-hidden="true" />
+                Back to top
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-border/60 pt-6 text-xs text-muted-foreground/70 sm:flex-row">
+          <p>&copy; {currentYear} Recipe Book</p>
+          <a
+            href="https://github.com/VarithPheng/Interactive-Recipe-Book"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-primary"
+          >
+            GitHub
+          </a>
         </div>
       </div>
     </footer>
