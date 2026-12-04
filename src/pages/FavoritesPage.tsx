@@ -1,5 +1,5 @@
 // Recipes favorited on this device, newest first.
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { HeartIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -8,14 +8,13 @@ import { RecipeGrid } from '@/components/recipe/RecipeGrid'
 import { RecipeGridSkeleton } from '@/components/recipe/Skeletons'
 import { useFavorites } from '@/context/FavoritesContext'
 import { useRecipes } from '@/context/RecipesContext'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export function FavoritesPage() {
   const { items, status, error, reload } = useRecipes()
   const { favorites } = useFavorites()
 
-  useEffect(() => {
-    document.title = 'Favorites | Recipe Book'
-  }, [])
+  useDocumentTitle('Favorites')
 
   const saved = useMemo(() => items.filter((r) => favorites.includes(r.id)), [items, favorites])
 

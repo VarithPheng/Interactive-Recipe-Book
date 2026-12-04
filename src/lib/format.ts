@@ -1,6 +1,8 @@
 // Small display helpers shared by cards and the detail page.
 import type { Ingredient } from '@/lib/types'
 
+export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
 export function roundQty(n: number): number {
   return Math.round(n * 100) / 100
 }
