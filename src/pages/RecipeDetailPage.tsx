@@ -1,10 +1,11 @@
-// One recipe: photo, ingredients scaled by servings (and added to the shopping list), steps, favorite and share.
+// One recipe: photo, ingredients scaled by servings (added to the shopping list or the meal plan), steps, favorite and share.
 // Own recipes get edit/delete; protected ones show only the lock badge. Anyone can rate once per device.
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeftIcon, ClockIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AddToListButton } from '@/components/recipe/AddToListButton'
+import { AddToPlanSelect } from '@/components/recipe/AddToPlanSelect'
 import { FavoriteButton } from '@/components/recipe/FavoriteButton'
 import { LoadError } from '@/components/recipe/LoadError'
 import { RatingSummary } from '@/components/recipe/RatingSummary'
@@ -98,12 +99,15 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
           </section>
           <section aria-labelledby="list-heading" className="border-t border-border pt-4">
             <h2 id="list-heading" className="text-sm font-medium">
-              Shopping list
+              Shopping list and meal plan
             </h2>
             <p className="mt-1 mb-3 text-sm text-muted-foreground">
-              Adds the ingredients for {servings} {servings === 1 ? 'serving' : 'servings'}.
+              Uses {servings} {servings === 1 ? 'serving' : 'servings'}, as set next to the ingredients.
             </p>
-            <AddToListButton recipe={recipe} servings={servings} factor={factor} />
+            <div className="flex flex-wrap gap-2">
+              <AddToListButton recipe={recipe} servings={servings} factor={factor} />
+              <AddToPlanSelect recipe={recipe} servings={servings} />
+            </div>
           </section>
         </div>
       </div>

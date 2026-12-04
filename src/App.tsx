@@ -8,12 +8,14 @@ import {
   DetailSkeleton,
   FavoritesSkeleton,
   FormSkeleton,
+  MealPlanSkeleton,
   ShoppingListSkeleton,
 } from '@/components/recipe/Skeletons'
 import {
   loadDetailPage,
   loadFavoritesPage,
   loadFormPage,
+  loadMealPlanPage,
   loadNotFoundPage,
   loadShoppingListPage,
 } from '@/lib/pages'
@@ -23,6 +25,7 @@ const RecipeDetailPage = lazy(() => loadDetailPage().then((m) => ({ default: m.R
 const RecipeFormPage = lazy(() => loadFormPage().then((m) => ({ default: m.RecipeFormPage })))
 const FavoritesPage = lazy(() => loadFavoritesPage().then((m) => ({ default: m.FavoritesPage })))
 const ShoppingListPage = lazy(() => loadShoppingListPage().then((m) => ({ default: m.ShoppingListPage })))
+const MealPlanPage = lazy(() => loadMealPlanPage().then((m) => ({ default: m.MealPlanPage })))
 const NotFoundPage = lazy(() => loadNotFoundPage().then((m) => ({ default: m.NotFoundPage })))
 
 function Lazy({ fallback, children }: { fallback: ReactNode; children: ReactNode }) {
@@ -71,6 +74,14 @@ export function App() {
           element={
             <Lazy fallback={<ShoppingListSkeleton />}>
               <ShoppingListPage />
+            </Lazy>
+          }
+        />
+        <Route
+          path="planner"
+          element={
+            <Lazy fallback={<MealPlanSkeleton />}>
+              <MealPlanPage />
             </Lazy>
           }
         />
