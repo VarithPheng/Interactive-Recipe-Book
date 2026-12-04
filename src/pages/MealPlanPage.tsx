@@ -3,7 +3,7 @@
 // and send the whole week's ingredients to the shopping list in one click.
 // The week view and its summary are derived from the plan and the recipe list with useMemo (rules in lib/meal-plan).
 // Days with meals can be collapsed one by one or all at once; which days are collapsed is saved on this device.
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CalendarDaysIcon, ChevronsDownUpIcon, ChevronsUpDownIcon, ShoppingCartIcon } from 'lucide-react'
 import { toast } from 'sonner'
@@ -14,6 +14,7 @@ import { MealPlanSkeleton, PLANNER_LIST_CLASSES } from '@/components/recipe/Skel
 import { useMealPlan } from '@/context/MealPlanContext'
 import { useRecipes } from '@/context/RecipesContext'
 import { useShoppingList } from '@/context/ShoppingListContext'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { DAYS, groupByDay, summarize, todayIndex, type DayIndex } from '@/lib/meal-plan'
 import { loadShoppingListPage } from '@/lib/pages'
@@ -26,9 +27,7 @@ export function MealPlanPage() {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const today = todayIndex()
 
-  useEffect(() => {
-    document.title = 'Meal planner | Recipe Book'
-  }, [])
+  useDocumentTitle('Meal planner')
 
   // Every recipe, A to Z, for the "Add a recipe" pickers.
   const byTitle = useMemo(() => items.toSorted((a, b) => a.title.localeCompare(b.title)), [items])

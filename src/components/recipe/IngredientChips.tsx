@@ -1,14 +1,13 @@
 // Ingredient filter: pick from the ingredients used in recipes. Recipes must contain every picked ingredient.
 import { XIcon } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { capitalize } from '@/lib/format'
 
 type Props = {
   options: string[]
   selected: string[]
   onChange: (names: string[]) => void
 }
-
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export function IngredientChips({ options, selected, onChange }: Props) {
   const remaining = options.filter((o) => !selected.includes(o))

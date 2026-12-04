@@ -4,6 +4,7 @@
 // An effect creates the preview object URL and revokes it on change or unmount.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { uploadPhoto } from '@/api/upload'
+import { errorMessage } from '@/lib/errors'
 import { compressImage, validateImage } from '@/lib/image'
 
 export function useImageUpload() {
@@ -30,7 +31,7 @@ export function useImageUpload() {
     promise.catch((err: unknown) => {
       if (uploadRef.current === promise) {
         uploadRef.current = null
-        setError(err instanceof Error ? err.message : 'The photo could not be uploaded.')
+        setError(errorMessage(err, 'The photo could not be uploaded.'))
       }
     })
   }, [])
@@ -49,7 +50,7 @@ export function useImageUpload() {
         setBlob(resized)
         startUpload(resized)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'This image could not be read.')
+        setError(errorMessage(err, 'This image could not be read.'))
       } finally {
         setProcessing(false)
       }

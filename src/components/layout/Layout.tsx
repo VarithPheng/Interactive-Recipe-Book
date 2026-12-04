@@ -4,6 +4,7 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Toaster } from '@/components/ui/sonner'
+import { ErrorBoundary } from './ErrorBoundary'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
 
@@ -36,12 +37,15 @@ export function Layout() {
         ref={mainRef}
         id="main"
         tabIndex={-1}
-        className="flex-1 mx-auto w-full max-w-6xl px-4 py-8 outline-none sm:px-6"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-6"
       >
-        {/* Safety net only: each lazy route has its own layout-matched skeleton in App.tsx. */}
-        <Suspense fallback={null}>
-          <Outlet />
-        </Suspense>
+        {/* key: a new page gets a fresh boundary, so one failed page doesn't block the others. */}
+        <ErrorBoundary key={pathname}>
+          {/* Safety net only: each lazy route has its own layout-matched skeleton in App.tsx. */}
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
       <Footer />
       <Toaster theme="light" position="bottom-center" />

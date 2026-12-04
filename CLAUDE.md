@@ -192,6 +192,8 @@ end $$;
 grant execute on function public.rate_recipe(uuid, text, smallint) to anon;
 ```
 
+`supabase/003_constraints.sql` adds check constraints that repeat the form rules (categories, units, ingredient and step shape, lengths, ranges, photo URL from this R2 bucket), so rows written with the anon key outside the form can't break a page.
+
 Notes: the view runs with its owner's rights so it can aggregate ratings while the table stays locked; the Supabase linter may warn about this and it is intentional. Verify the policies by testing, with the anon key, that inserting with `can_delete = false` fails and that deleting a seeded recipe affects 0 rows.
 
 ### Seed data (`supabase/seed.sql`)
@@ -246,7 +248,7 @@ Providers wrap the app in `main.tsx` in this order: `FavoritesProvider`, `Recipe
 
 - Array of recipe ids via `useLocalStorage('recipebook:favorites:v1', [])` with `toggle(id)` and `isFavorite(id)`.
 - When recipes finish loading, prune ids that no longer exist.
-- A `useEffect` listens for the window `storage` event so other tabs stay in sync.
+- Other tabs stay in sync through the `storage` listener in `useLocalStorage`.
 
 **`ShoppingListContext`**
 
@@ -261,7 +263,7 @@ Providers wrap the app in `main.tsx` in this order: `FavoritesProvider`, `Recipe
 
 **Custom hooks (`src/hooks/`)**
 
-- `useLocalStorage<T>(key, initial)`: `useState` initialised from storage inside a try/catch (bad JSON falls back to `initial`), and a `useEffect` that writes on change.
+- `useLocalStorage<T>(key, initial)`: `useState` initialised from storage inside a try/catch (bad JSON falls back to `initial`), a `useEffect` that writes on change, and a `useEffect` that listens for the window `storage` event so other tabs stay in sync (favorites, shopping list, my ratings).
 - `useDebounce<T>(value, ms)`.
 - `useImageUpload()`: handles validate, resize, preview URL, upload and its loading/error state.
 
@@ -289,19 +291,21 @@ Providers wrap the app in `main.tsx` in this order: `FavoritesProvider`, `Recipe
 ```
 recipe-book/
 ├─ api/upload.ts
-├─ supabase/ 001_init.sql, seed.sql
+├─ supabase/ 001_init.sql, seed.sql, 003_constraints.sql
 ├─ .github/workflows/keepalive.yml     # optional weekly ping
 ├─ public/
 ├─ src/
 │  ├─ main.tsx, App.tsx
 │  ├─ pages/        BrowsePage, RecipeDetailPage, RecipeFormPage, FavoritesPage, MealPlanPage, ShoppingListPage, NotFoundPage
 │  ├─ components/
-│  │  ├─ layout/    Layout, Navbar, Footer
-│  │  ├─ recipe/    RecipeCard, RecipeGrid, FilterBar, IngredientChips, StarRating, ServingsScaler, PhotoPicker
+│  │  ├─ layout/    Layout, Navbar, Footer, ErrorBoundary
+│  │  ├─ recipe/    RecipeCard, RecipeGrid, FilterBar, IngredientChips, StarRating, ServingsScaler, PhotoPicker,
+│  │  │             RecipeForm (+ IngredientRows, StepRows, FieldError), RecipeNotFound, ...
 │  │  └─ ui/        (shadcn)
 │  ├─ context/      RecipesContext, FavoritesContext, ShoppingListContext, MealPlanContext
-│  ├─ hooks/        useLocalStorage, useDebounce, useImageUpload
-│  ├─ lib/          supabase, types, image, device, utils, pages (lazy page loaders, shared with preloads)
+│  ├─ hooks/        useLocalStorage, useDebounce, useImageUpload, useDocumentTitle
+│  ├─ lib/          supabase, types, image, device, utils, pages (lazy page loaders, shared with preloads),
+│  │                format, filters, shopping, recipe-form, meal-plan, errors (pure helpers, no React)
 │  └─ api/          recipes, ratings, upload
 ├─ .env.example, vercel.json, README.md, CLAUDE.md
 ```
@@ -349,7 +353,7 @@ R2_PUBLIC_URL=
 
 - TypeScript strict mode, no `any`. Function components only. Named exports for components.
 - Format with Prettier (`bun run format`; config in `.prettierrc.json`: no semicolons, single quotes, width 120). `bun run format:check` must pass before committing.
-- Keep components small; put data access in `src/api`, never inside page components.
+- Keep components small; put data access in `src/api`, never inside page components. Pure logic (formatting, parsing, merging, conversions) goes in `src/lib`, not inside components or contexts.
 - Never use array indexes as keys for lists that can change; use `id`.
 - Commit messages are short and specific (`feat: add ingredient filter chips`).
 - Comments: a header comment on each context provider and custom hook describing its state, its effects and why it exists.

@@ -1,31 +1,27 @@
 // Shopping list built from recipes on the Detail page. Select items as you get them, remove them, or copy the list.
 // Removals can be undone from the toast. The summary (what's left to buy, copy text) is derived with useMemo.
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { CopyIcon, ShoppingCartIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { useShoppingList, type ShoppingItem } from '@/context/ShoppingListContext'
-import { formatAmount } from '@/lib/format'
+import { useShoppingList } from '@/context/ShoppingListContext'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { shoppingAmount, type ShoppingItem } from '@/lib/shopping'
 import { cn } from '@/lib/utils'
-
-// You can't buy 2.08 eggs: whole items round up; other units show the scaled amount.
-const amount = (i: ShoppingItem) => formatAmount({ ...i, qty: i.unit === 'piece' ? Math.ceil(i.qty) : i.qty })
 
 export function ShoppingListPage() {
   const { items, toggle, remove, clearChecked, clearAll, restore } = useShoppingList()
   const headingRef = useRef<HTMLHeadingElement>(null)
 
-  useEffect(() => {
-    document.title = 'Shopping list | Recipe Book'
-  }, [])
+  useDocumentTitle('Shopping list')
 
   const summary = useMemo(() => {
     const toBuy = items.filter((i) => !i.checked)
     return {
       toBuyCount: toBuy.length,
       checkedCount: items.length - toBuy.length,
-      text: toBuy.map((i) => `${amount(i)} ${i.name}`).join('\n'),
+      text: toBuy.map((i) => `${shoppingAmount(i)} ${i.name}`).join('\n'),
     }
   }, [items])
 
@@ -122,7 +118,7 @@ function ShoppingRow({ item, onToggle, onRemove }: { item: ShoppingItem; onToggl
           onChange={onToggle}
           className="mt-1 size-4 shrink-0 accent-primary"
         />
-        <span className="w-20 shrink-0 font-medium tabular-nums">{amount(item)}</span>
+        <span className="w-20 shrink-0 font-medium tabular-nums">{shoppingAmount(item)}</span>
         <span className="min-w-0">
           <span className={cn('wrap-anywhere', item.checked && 'text-muted-foreground line-through')}>{item.name}</span>
           <span className="block text-xs wrap-anywhere text-muted-foreground">{item.recipes.join(', ')}</span>
