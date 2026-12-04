@@ -30,7 +30,7 @@ A public recipe book built with React for a university frontend course. Anyone c
 | F3  | Category filter: All plus 7 categories                                                                    | Browse           | ✅   |
 | F4  | Ingredient filter: pick ingredients from a list; recipes must contain every one (include only)           | Browse           | ✅   |
 | F5  | Sort by newest, quickest or top rated                                                                     | Browse           | ✅   |
-| F6  | "Staff pick" badge and a "Staff picks only" filter                                                        | Browse           | ✅   |
+| F6  | "Recommended" badge on recipes the team picked (set in the database)                                      | Browse, Detail   | ✅   |
 | F7  | Servings scaler; amounts scale and round to 2 decimals                                                    | Detail           | ✅   |
 | F8  | Add a recipe with inline validation, success toast and redirect                                           | Form             | ✅   |
 | F9  | Edit your own recipes (pre-filled form)                                                                   | Form             | ✅   |

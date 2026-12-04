@@ -40,7 +40,7 @@ Course project, 100 points. Requirements:
 ## Locked decisions
 
 - **No login.** Everyone sees the same recipes. Ownership is the `can_delete` boolean: recipes created through the app have `can_delete = true`; the 6 seeded recipes have `can_delete = false` and cannot be updated or deleted by the public key. This is enforced by Row Level Security, not just the UI.
-- **Favorites** live in localStorage per device. `is_featured` is a separate read-only "Staff pick" flag set only in SQL.
+- **Favorites** live in localStorage per device. `is_featured` is a separate read-only flag set only in SQL, shown as a "Recommended" badge.
 - **Ratings** are 1-5 stars, one per device (`device_id` from localStorage), written only through an RPC.
 - **No offline cache.** If the API fails, show an error state with a retry button.
 - **Filtering and sorting are client-side.** Fetch all recipes once, then filter with `useMemo`.
@@ -68,7 +68,7 @@ All pages render inside a `Layout` (navbar with links, mobile menu, `<Outlet/>`,
 | F3 | Category filter | Browse | Chips/select for the 7 categories plus "All" |
 | F4 | Ingredient filter | Browse | Pick ingredients from a dropdown of all recipe ingredients; each becomes a removable chip; recipe must contain every chip (exclude mode removed by user decision); matching uses `ingredientNames` |
 | F5 | Sort | Browse | Newest, quickest (prep time), top rated |
-| F6 | Staff pick badge and filter | Browse | Badge on featured cards; toggle to show only featured |
+| F6 | Recommended badge | Browse, Detail | "Recommended" badge on featured cards and the detail page. The "only recommended" filter was removed by team decision (no `staff` URL param). |
 | F7 | Recipe detail and servings scaler | Detail | Quantities scale with servings; quantities rounded to 2 decimals |
 | F8 | Add recipe, validated | Form | Rules below; inline errors; success toast and redirect to detail |
 | F9 | Edit own recipe | Form | Prefilled form; only when `canDelete` |
@@ -274,16 +274,15 @@ Providers wrap the app in `main.tsx` in this order: `FavoritesProvider`, `Recipe
 - Search matches the lowercase title containing the debounced query.
 - Category: exact match, or all.
 - Ingredient chips: include only. A recipe passes only if every chip name matches some entry in `ingredientNames` (substring match, case-insensitive).
-- Featured toggle: only `isFeatured`.
 - Sort: newest (`createdAt` desc), quickest (`prepMinutes` asc, nulls last), top rated (`avgRating` desc, then `ratingCount` desc).
-- Compute the final list with `useMemo`. Filter state lives in the URL search params (`useSearchParams`: `q`, `category`, `ing` (repeated), `staff=1`, `sort`), written with `replace: true` and default values omitted, so Back from a recipe, refresh and shared links keep the filters. Do not put it in a context.
+- Compute the final list with `useMemo`. Filter state lives in the URL search params (`useSearchParams`: `q`, `category`, `ing` (repeated), `sort`), written with `replace: true` and default values omitted, so Back from a recipe, refresh and shared links keep the filters. Do not put it in a context.
 
 ## UI and UX requirements
 
 - Mobile-first Tailwind; breakpoints for the 1/2/3/4 column grid.
 - Skeleton cards while loading; an error panel with a retry button if the fetch fails; empty states for no results and no favorites.
 - Accessible: labelled inputs, visible focus, alt text on images, buttons that are real `<button>`s, enough contrast. Target Lighthouse accessibility 90+.
-- Recipe cards show photo (with a neutral placeholder when none), title, category badge, prep time, average rating, heart, and a lock/"Staff pick" badge where relevant.
+- Recipe cards show photo (with a neutral placeholder when none), title, category badge, prep time, average rating, heart, and a lock/"Recommended" badge where relevant.
 - Use Sonner toasts for success and error messages.
 
 ## Folder structure
@@ -345,7 +344,7 @@ R2_PUBLIC_URL=
 3. **Read path:** Browse grid, `RecipeCard`, search, category, ingredient chips, sort, featured toggle, Detail page with servings scaler, share button.
 4. **Write path:** `RecipeFormPage` with `react-hook-form` rules and `useFieldArray`, create and edit, delete with AlertDialog, lock badge for protected recipes.
 5. **Photos:** `api/upload.ts`, R2 + CORS, `useImageUpload`, preview and upload in the form.
-6. **Extras:** ratings (RPC, `StarRating`, remembered score), favorites page and heart, Staff pick.
+6. **Extras:** ratings (RPC, `StarRating`, remembered score), favorites page and heart, Recommended badge.
 7. **Polish:** loading/error/empty states, toasts, responsive pass at 375/768/1280, accessibility pass, Lighthouse.
 8. **Deliverables:** README, comments on providers and hooks, keep-alive workflow, final live test.
 

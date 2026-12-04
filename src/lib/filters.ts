@@ -13,7 +13,6 @@ export type RecipeFilters = {
   query: string
   category: Category | 'All'
   ingredients: string[] // recipe must contain every one of these
-  featuredOnly: boolean
   sort: SortKey
 }
 
@@ -37,7 +36,6 @@ export function filterAndSort(recipes: Recipe[], f: RecipeFilters): Recipe[] {
     (r) =>
       (!q || r.title.toLowerCase().includes(q)) &&
       (f.category === 'All' || r.category === f.category) &&
-      (!f.featuredOnly || r.isFeatured) &&
       f.ingredients.every((name) => hasIngredient(r, name)),
   )
 

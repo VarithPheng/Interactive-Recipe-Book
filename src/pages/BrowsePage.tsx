@@ -1,4 +1,4 @@
-// Browse all recipes. Filters live in the URL (?q=&category=&ing=&staff=1&sort=), so Back from a recipe,
+// Browse all recipes. Filters live in the URL (?q=&category=&ing=&sort=), so Back from a recipe,
 // a refresh or a shared link keeps them. The visible list is derived from them with useMemo.
 import { useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -22,7 +22,6 @@ export function BrowsePage() {
   const category = parseCategory(params.get('category'))
   const ingredients = params.getAll('ing')
   const ingredientsKey = ingredients.join('|') // stable value for useMemo, since getAll returns a new array
-  const featuredOnly = params.get('staff') === '1'
   const sort = parseSort(params.get('sort'))
   const debouncedQuery = useDebounce(query, 300)
 
@@ -53,16 +52,15 @@ export function BrowsePage() {
         query: debouncedQuery,
         category,
         ingredients: ingredientsKey ? ingredientsKey.split('|') : [],
-        featuredOnly,
         sort,
       }),
-    [items, debouncedQuery, category, ingredientsKey, featuredOnly, sort],
+    [items, debouncedQuery, category, ingredientsKey, sort],
   )
 
   // Every distinct ingredient across all recipes, for the ingredient picker.
   const ingredientOptions = useMemo(() => [...new Set(items.flatMap((r) => r.ingredientNames))].sort(), [items])
 
-  const filtersActive = query !== '' || category !== 'All' || ingredients.length > 0 || featuredOnly
+  const filtersActive = query !== '' || category !== 'All' || ingredients.length > 0
 
   function clearFilters() {
     // Keeps the sort order; it isn't a filter.
@@ -81,8 +79,6 @@ export function BrowsePage() {
           onCategoryChange={(c) => setParam('category', c === 'All' ? null : c)}
           sort={sort}
           onSortChange={(v) => setParam('sort', v === 'newest' ? null : v)}
-          featuredOnly={featuredOnly}
-          onFeaturedOnlyChange={(on) => setParam('staff', on ? '1' : null)}
           ingredientOptions={ingredientOptions}
           ingredients={ingredients}
           onIngredientsChange={(names) => setParam('ing', names)}
