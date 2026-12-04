@@ -9,6 +9,7 @@ import { rateRecipe } from '@/api/ratings'
 import { createRecipe, deleteRecipe, fetchRecipe, fetchRecipes, updateRecipe } from '@/api/recipes'
 import { useFavorites } from '@/context/FavoritesContext'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
+import { errorMessage } from '@/lib/errors'
 import { getDeviceId } from '@/lib/device'
 import type { Recipe, RecipeInput } from '@/lib/types'
 
@@ -65,10 +66,6 @@ type RecipesValue = State & {
 
 const RecipesContext = createContext<RecipesValue | null>(null)
 
-function message(err: unknown): string {
-  return err instanceof Error ? err.message : 'Something went wrong.'
-}
-
 export function RecipesProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, { items: [], status: 'loading', error: null })
   const [reloadKey, setReloadKey] = useState(0)
@@ -85,7 +82,7 @@ export function RecipesProvider({ children }: { children: ReactNode }) {
         prune(items.map((r) => r.id))
       })
       .catch((err: unknown) => {
-        if (!ignore) dispatch({ type: 'failed', error: message(err) })
+        if (!ignore) dispatch({ type: 'failed', error: errorMessage(err) })
       })
     return () => {
       ignore = true
@@ -106,7 +103,7 @@ export function RecipesProvider({ children }: { children: ReactNode }) {
       toast.success('Recipe added')
       return recipe
     } catch (err) {
-      toast.error(`Could not add the recipe. ${message(err)}`)
+      toast.error(`Could not add the recipe. ${errorMessage(err)}`)
       return null
     }
   }, [])
@@ -121,7 +118,7 @@ export function RecipesProvider({ children }: { children: ReactNode }) {
         toast.success('Recipe saved')
         return recipe
       } catch (err) {
-        toast.error(`Could not save the recipe. ${message(err)}`)
+        toast.error(`Could not save the recipe. ${errorMessage(err)}`)
         return null
       }
     },
@@ -138,7 +135,7 @@ export function RecipesProvider({ children }: { children: ReactNode }) {
         return true
       } catch (err) {
         if (previous) dispatch({ type: 'added', recipe: previous })
-        toast.error(`Could not delete the recipe. ${message(err)}`)
+        toast.error(`Could not delete the recipe. ${errorMessage(err)}`)
         return false
       }
     },

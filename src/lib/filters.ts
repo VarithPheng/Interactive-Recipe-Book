@@ -1,5 +1,5 @@
-// Pure filter and sort rules for the Browse page (called from a useMemo there).
-import type { Category, Recipe } from '@/lib/types'
+// Pure filter and sort rules for the Browse page: URL parsing, and filterAndSort (called from a useMemo there).
+import { CATEGORIES, type Category, type Recipe } from '@/lib/types'
 
 export type SortKey = 'newest' | 'quickest' | 'top'
 
@@ -15,6 +15,15 @@ export type RecipeFilters = {
   ingredients: string[] // recipe must contain every one of these
   featuredOnly: boolean
   sort: SortKey
+}
+
+// Read filters from the URL (?category=…&sort=…); unknown values fall back to the default.
+export function parseCategory(v: string | null): Category | 'All' {
+  return CATEGORIES.find((c) => c === v) ?? 'All'
+}
+
+export function parseSort(v: string | null): SortKey {
+  return SORT_OPTIONS.find((o) => o.value === v)?.value ?? 'newest'
 }
 
 function hasIngredient(recipe: Recipe, name: string) {

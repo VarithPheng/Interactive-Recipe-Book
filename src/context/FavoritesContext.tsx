@@ -1,7 +1,7 @@
 // FavoritesContext: owns the list of favorite recipe ids on this device.
-// Saved in localStorage; a `storage` listener keeps other open tabs in sync.
+// Saved in localStorage (useLocalStorage also keeps other open tabs in sync).
 // RecipesProvider calls prune() after loading so deleted recipes drop out.
-import { createContext, useCallback, useContext, useEffect, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, type ReactNode } from 'react'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 
 const STORAGE_KEY = 'recipebook:favorites:v1'
@@ -17,20 +17,6 @@ const FavoritesContext = createContext<FavoritesValue | null>(null)
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useLocalStorage<string[]>(STORAGE_KEY, [])
-
-  // Another tab changed favorites: adopt its value.
-  useEffect(() => {
-    function onStorage(e: StorageEvent) {
-      if (e.key !== STORAGE_KEY) return
-      try {
-        setFavorites(e.newValue ? (JSON.parse(e.newValue) as string[]) : [])
-      } catch {
-        // Ignore malformed values from other tabs.
-      }
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [setFavorites])
 
   const isFavorite = useCallback((id: string) => favorites.includes(id), [favorites])
 

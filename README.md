@@ -1,6 +1,6 @@
 # Recipe Book
 
-A public recipe book built with React for a university frontend course. Anyone can browse recipes, filter them by category or ingredient, scale ingredient amounts to the number of servings, rate recipes, save favorites on their device, build a shopping list from recipes, and add their own recipes with a photo.
+A public recipe book built with React for a university frontend course. Anyone can browse recipes, filter them by category or ingredient, scale ingredient amounts to the number of servings, rate recipes, save favorites on their device, plan meals for the week, build a shopping list from recipes, and add their own recipes with a photo.
 
 - **Live site:** https://interactive-recipe-book-five.vercel.app
 - **Repository:** https://github.com/VarithPheng/Interactive-Recipe-Book
@@ -43,8 +43,9 @@ A public recipe book built with React for a university frontend course. Anyone c
 | F16 | Responsive layout: 1, 2, 3 or 4 columns; tested at 375, 768 and 1280 px                                   | All              | ✅   |
 | F17 | Skeleton loading states matched to each page, error panel with retry, empty states, toasts                | All              | ✅   |
 | F18 | Shopping list: add a recipe's ingredients at the chosen servings; same ingredients merge; select, remove (with undo), copy as text | Detail, Shopping list | ✅ |
+| F19 | Weekly meal planner: plan recipes on Monday to Sunday (from the planner or a recipe page), change servings per meal, remove with undo, today highlighted, cooking time summary, send the whole week to the shopping list | Detail, Meal planner | ✅ |
 
-Pages: Browse (`/`), Recipe detail (`/recipes/:id`), Add and edit (`/recipes/new`, `/recipes/:id/edit`), Favorites (`/favorites`), Shopping list (`/shopping-list`), About (`/about`), and a not-found page for any other URL.
+Pages: Browse (`/`), Recipe detail (`/recipes/:id`), Add and edit (`/recipes/new`, `/recipes/:id/edit`), Favorites (`/favorites`), Meal planner (`/planner`), Shopping list (`/shopping-list`), and a not-found page for any other URL. Every page has a footer with category links, quick actions and the repository link.
 
 ## Tech stack
 
@@ -68,7 +69,9 @@ flowchart LR
     Pages --> RecipesContext
     Pages --> FavoritesContext
     Pages --> ShoppingListContext
+    Pages --> MealPlanContext
     ShoppingListContext --> LS
+    MealPlanContext --> LS
     RecipesContext --> API["src/api/*"]
     FavoritesContext --> LS[(localStorage)]
     RecipesContext --> LS
@@ -85,7 +88,8 @@ flowchart LR
 | ------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `RecipesContext`   | All recipes, loading/error status (`useReducer`), and this device's own ratings                    | Browse, Detail, Form and Favorites all read the same list, so it is fetched once |
 | `FavoritesContext` | The ids of favorite recipes, saved in localStorage and kept in sync across open tabs               | The heart appears on cards, the detail page and the Favorites page               |
-| `ShoppingListContext` | Shopping list lines (merged by ingredient name and unit, with a selected flag), saved in localStorage | The Detail page adds to it; the Shopping list page reads and edits it |
+| `ShoppingListContext` | Shopping list lines (merged by ingredient name and unit, with a selected flag), saved in localStorage and kept in sync across open tabs | The Detail page adds to it; the Shopping list page reads and edits it |
+| `MealPlanContext` | The week's planned meals (day, recipe id, servings), saved in localStorage; a `useEffect` drops meals whose recipe was deleted | The Detail page adds to it; the Meal planner page reads and edits it and sends it to the shopping list |
 
 `RecipesContext` loads recipes in a `useEffect` and exposes `reload()` for the retry button. Creating and editing wait for the server. Deleting and rating update the screen straight away and roll back with an error toast if the server refuses. Filtering and sorting happen in the browser with `useMemo`. The filters are read from the URL (`useSearchParams`), so they survive Back, refresh and sharing.
 
@@ -93,7 +97,7 @@ flowchart LR
 
 | Hook                        | Purpose                                                                                                  |
 | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `useLocalStorage(key, initial)` | `useState` that reads from localStorage once and writes back in a `useEffect`; bad JSON falls back to `initial` |
+| `useLocalStorage(key, initial)` | `useState` that reads from localStorage once and writes back in a `useEffect`; bad JSON falls back to `initial`. A second `useEffect` listens for the `storage` event so other open tabs stay in sync |
 | `useDebounce(value, ms)`    | Returns the value only after it stops changing, used for search                                          |
 | `useImageUpload()`          | Validates, compresses to JPEG, makes a preview URL (revoked in the effect cleanup) and starts the upload as soon as a photo is picked |
 
@@ -113,11 +117,12 @@ api/upload.ts            Vercel function: presigned R2 upload URL
 supabase/                SQL: schema and policies, seed data, seed photo path update
 src/
   App.tsx, main.tsx      Routes and providers
-  pages/                 Browse, RecipeDetail, RecipeForm, Favorites, ShoppingList, About, NotFound
-  components/layout/     Layout, Navbar
+  pages/                 Browse, RecipeDetail, RecipeForm, Favorites, MealPlan, ShoppingList, NotFound
+  components/layout/     Layout, Navbar, Footer
   components/recipe/     Card, grid, filters, form, photo picker, stars, skeletons, ...
+  components/planner/    DayCard (one day of the meal plan)
   components/ui/         shadcn/ui components
-  context/               RecipesContext, FavoritesContext, ShoppingListContext
+  context/               RecipesContext, FavoritesContext, ShoppingListContext, MealPlanContext
   hooks/                 useLocalStorage, useDebounce, useImageUpload
   lib/                   types, filters, formatting, image resizing, Supabase client, page loaders
   api/                   recipes, ratings, upload

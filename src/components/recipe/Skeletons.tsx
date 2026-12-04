@@ -163,22 +163,41 @@ export function FormSkeleton({ title }: { title?: string }) {
   )
 }
 
-export function AboutSkeleton() {
-  return (
-    <section className="max-w-prose">
-      <h1 className={heading}>About</h1>
-      <Skeleton className="mt-3 h-6 w-full" />
-      <Skeleton className="mt-2 h-6 w-2/3" />
-    </section>
-  )
-}
-
 // Shopping list is read from this device, so only its code can be loading: show the static heading.
 export function ShoppingListSkeleton() {
   return (
     <section>
       <h1 className={heading}>Shopping list</h1>
       <p className="mt-2 text-muted-foreground">Saved on this device. Add ingredients from any recipe page.</p>
+    </section>
+  )
+}
+
+// The week list: one row per day, divided by lines. Shared with the page so the skeleton has the same frame.
+export const PLANNER_LIST_CLASSES = 'mt-6 divide-y divide-border overflow-hidden rounded-lg border border-border'
+
+// Meal planner: static heading and intro, then toolbar and seven day cards while the recipes load.
+export function MealPlanSkeleton() {
+  return (
+    <section aria-busy="true" aria-label="Loading meal plan">
+      <h1 className={heading}>Meal planner</h1>
+      <p className="mt-2 text-muted-foreground">Plan your week. Saved on this device.</p>
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Skeleton className="h-8 w-52" />
+        <Skeleton className="h-8 w-24" />
+      </div>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <Skeleton className="h-5 w-48" />
+        <Skeleton className="h-7 w-24" />
+      </div>
+      <ol className={PLANNER_LIST_CLASSES}>
+        {Array.from({ length: 7 }, (_, i) => (
+          <li key={i} className="flex items-center justify-between gap-4 p-4">
+            <Skeleton className="h-8 w-28" />
+            <Skeleton className="size-8" />
+          </li>
+        ))}
+      </ol>
     </section>
   )
 }

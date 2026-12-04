@@ -1,21 +1,23 @@
-// One recipe: photo, ingredients scaled by servings (and added to the shopping list), steps, favorite and share.
+// One recipe: photo, ingredients scaled by servings (added to the shopping list or the meal plan), steps, favorite and share.
 // Own recipes get edit/delete; protected ones show only the lock badge. Anyone can rate once per device.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeftIcon, ClockIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { AddToListButton } from '@/components/recipe/AddToListButton'
+import { AddToPlanSelect } from '@/components/recipe/AddToPlanSelect'
 import { FavoriteButton } from '@/components/recipe/FavoriteButton'
 import { LoadError } from '@/components/recipe/LoadError'
 import { RatingSummary } from '@/components/recipe/RatingSummary'
 import { RecipeActions } from '@/components/recipe/RecipeActions'
 import { RecipeBadges } from '@/components/recipe/RecipeBadges'
+import { RecipeNotFound } from '@/components/recipe/RecipeNotFound'
 import { RecipePhoto } from '@/components/recipe/RecipePhoto'
 import { ServingsScaler } from '@/components/recipe/ServingsScaler'
 import { ShareButton } from '@/components/recipe/ShareButton'
 import { DetailSkeleton } from '@/components/recipe/Skeletons'
 import { StarRating } from '@/components/recipe/StarRating'
 import { useRecipes } from '@/context/RecipesContext'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatAmount, formatMinutes } from '@/lib/format'
 import type { Recipe } from '@/lib/types'
 
@@ -24,23 +26,11 @@ export function RecipeDetailPage() {
   const { status, error, reload, getRecipe } = useRecipes()
   const recipe = getRecipe(id)
 
-  useEffect(() => {
-    document.title = `${recipe?.title ?? 'Recipe'} | Recipe Book`
-  }, [recipe?.title])
+  useDocumentTitle(recipe?.title ?? 'Recipe')
 
   if (status === 'loading') return <DetailSkeleton />
   if (status === 'error') return <LoadError error={error} onRetry={reload} />
-  if (!recipe) {
-    return (
-      <section className="py-16">
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">Recipe not found</h1>
-        <p className="mt-2 text-muted-foreground">It may have been deleted, or the link is wrong.</p>
-        <Button asChild className="mt-6">
-          <Link to="/">Browse recipes</Link>
-        </Button>
-      </section>
-    )
-  }
+  if (!recipe) return <RecipeNotFound />
 
   // key resets the servings state when moving to a different recipe.
   return <RecipeDetail key={recipe.id} recipe={recipe} />
@@ -98,12 +88,15 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
           </section>
           <section aria-labelledby="list-heading" className="border-t border-border pt-4">
             <h2 id="list-heading" className="text-sm font-medium">
-              Shopping list
+              Shopping list and meal plan
             </h2>
             <p className="mt-1 mb-3 text-sm text-muted-foreground">
-              Adds the ingredients for {servings} {servings === 1 ? 'serving' : 'servings'}.
+              Uses {servings} {servings === 1 ? 'serving' : 'servings'}, as set next to the ingredients.
             </p>
-            <AddToListButton recipe={recipe} servings={servings} factor={factor} />
+            <div className="flex flex-wrap gap-2">
+              <AddToListButton recipe={recipe} servings={servings} factor={factor} />
+              <AddToPlanSelect recipe={recipe} servings={servings} />
+            </div>
           </section>
         </div>
       </div>

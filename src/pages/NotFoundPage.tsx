@@ -1,12 +1,10 @@
 // Shown for any unknown route.
-import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export function NotFoundPage() {
-  useEffect(() => {
-    document.title = 'Page not found | Recipe Book'
-  }, [])
+  useDocumentTitle('Page not found')
 
   return (
     <section className="py-16">
