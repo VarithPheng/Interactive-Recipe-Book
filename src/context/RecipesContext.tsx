@@ -1,25 +1,23 @@
-// RecipesContext: owns the recipe list loaded from Supabase, plus its loading/error status.
-// A useReducer holds { items, status, error }; an effect fetches on mount and on reload().
-// create/update wait for the server; remove and rate are optimistic and roll back on failure.
-// Rating shows no toast: the stars change straight away, and rate() returns false so the page can show an error.
+// RecipesContext: the recipe list from Supabase with its loading/error status (useReducer), fetched in a useEffect.
+// create/update wait for the server; remove and rate update right away and roll back on failure.
 // This device's own scores are kept in localStorage so its stars show after a refresh.
-import { createContext, useCallback, useContext, useEffect, useReducer, useState, type ReactNode } from 'react'
-import { toast } from 'sonner'
-import { rateRecipe } from '@/api/ratings'
-import { createRecipe, deleteRecipe, fetchRecipe, fetchRecipes, updateRecipe } from '@/api/recipes'
-import { useFavorites } from '@/context/FavoritesContext'
-import { useLocalStorage } from '@/hooks/useLocalStorage'
-import { errorMessage } from '@/lib/errors'
-import { getDeviceId } from '@/lib/device'
-import type { Recipe, RecipeInput } from '@/lib/types'
+import { createContext, useCallback, useContext, useEffect, useReducer, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
+import { rateRecipe } from '@/api/ratings';
+import { createRecipe, deleteRecipe, fetchRecipe, fetchRecipes, updateRecipe } from '@/api/recipes';
+import { useFavorites } from '@/context/FavoritesContext';
+import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { errorMessage } from '@/lib/errors';
+import { getDeviceId } from '@/lib/device';
+import type { Recipe, RecipeInput } from '@/lib/types';
 
-type Status = 'loading' | 'success' | 'error'
+type Status = 'loading' | 'success' | 'error';
 
 type State = {
-  items: Recipe[]
-  status: Status
-  error: string | null
-}
+  items: Recipe[];
+  status: Status;
+  error: string | null;
+};
 
 type Action =
   | { type: 'loading' }
@@ -28,164 +26,162 @@ type Action =
   | { type: 'added'; recipe: Recipe }
   | { type: 'updated'; recipe: Recipe }
   | { type: 'removed'; id: string }
-  | { type: 'rated'; id: string; avgRating: number; ratingCount: number }
+  | { type: 'rated'; id: string; avgRating: number; ratingCount: number };
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'loading':
-      return { ...state, status: 'loading', error: null }
+      return { ...state, status: 'loading', error: null };
     case 'loaded':
-      return { items: action.items, status: 'success', error: null }
+      return { items: action.items, status: 'success', error: null };
     case 'failed':
-      return { ...state, status: 'error', error: action.error }
+      return { ...state, status: 'error', error: action.error };
     case 'added':
-      return { ...state, items: [action.recipe, ...state.items.filter((r) => r.id !== action.recipe.id)] }
+      return { ...state, items: [action.recipe, ...state.items.filter((r) => r.id !== action.recipe.id)] };
     case 'updated':
-      return { ...state, items: state.items.map((r) => (r.id === action.recipe.id ? action.recipe : r)) }
+      return { ...state, items: state.items.map((r) => (r.id === action.recipe.id ? action.recipe : r)) };
     case 'removed':
-      return { ...state, items: state.items.filter((r) => r.id !== action.id) }
+      return { ...state, items: state.items.filter((r) => r.id !== action.id) };
     case 'rated':
       return {
         ...state,
         items: state.items.map((r) =>
           r.id === action.id ? { ...r, avgRating: action.avgRating, ratingCount: action.ratingCount } : r,
         ),
-      }
+      };
   }
 }
 
 type RecipesValue = State & {
-  reload: () => void
-  getRecipe: (id: string) => Recipe | undefined
-  create: (input: RecipeInput) => Promise<Recipe | null>
-  update: (id: string, input: RecipeInput) => Promise<Recipe | null>
-  remove: (id: string) => Promise<boolean>
-  rate: (id: string, score: number) => Promise<boolean>
-  myRating: (id: string) => number | undefined
-}
+  reload: () => void;
+  getRecipe: (id: string) => Recipe | undefined;
+  create: (input: RecipeInput) => Promise<Recipe | null>;
+  update: (id: string, input: RecipeInput) => Promise<Recipe | null>;
+  remove: (id: string) => Promise<boolean>;
+  rate: (id: string, score: number) => Promise<boolean>;
+  myRating: (id: string) => number | undefined;
+};
 
-const RecipesContext = createContext<RecipesValue | null>(null)
+const RecipesContext = createContext<RecipesValue | null>(null);
 
 export function RecipesProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, { items: [], status: 'loading', error: null })
-  const [reloadKey, setReloadKey] = useState(0)
-  const { prune } = useFavorites()
-  const [myRatings, setMyRatings] = useLocalStorage<Record<string, number>>('recipebook:my-ratings:v1', {})
+  const [state, dispatch] = useReducer(reducer, { items: [], status: 'loading', error: null });
+  const [reloadKey, setReloadKey] = useState(0);
+  const { prune } = useFavorites();
+  const [myRatings, setMyRatings] = useLocalStorage<Record<string, number>>('recipebook:my-ratings:v1', {});
 
-  // Fetch all recipes on mount and whenever reload() bumps reloadKey.
   useEffect(() => {
-    let ignore = false
+    let ignore = false;
     fetchRecipes()
       .then((items) => {
-        if (ignore) return
-        dispatch({ type: 'loaded', items })
-        prune(items.map((r) => r.id))
+        if (ignore) return;
+        dispatch({ type: 'loaded', items });
+        prune(items.map((r) => r.id));
       })
       .catch((err: unknown) => {
-        if (!ignore) dispatch({ type: 'failed', error: errorMessage(err) })
-      })
+        if (!ignore) dispatch({ type: 'failed', error: errorMessage(err) });
+      });
     return () => {
-      ignore = true
-    }
-  }, [reloadKey, prune])
+      ignore = true;
+    };
+  }, [reloadKey, prune]);
 
   const reload = useCallback(() => {
-    dispatch({ type: 'loading' })
-    setReloadKey((k) => k + 1)
-  }, [])
+    dispatch({ type: 'loading' });
+    setReloadKey((k) => k + 1);
+  }, []);
 
-  const getRecipe = useCallback((id: string) => state.items.find((r) => r.id === id), [state.items])
+  const getRecipe = useCallback((id: string) => state.items.find((r) => r.id === id), [state.items]);
 
   const create = useCallback(async (input: RecipeInput) => {
     try {
-      const recipe = await createRecipe(input)
-      dispatch({ type: 'added', recipe })
-      toast.success('Recipe added')
-      return recipe
+      const recipe = await createRecipe(input);
+      dispatch({ type: 'added', recipe });
+      toast.success('Recipe added');
+      return recipe;
     } catch (err) {
-      toast.error(`Could not add the recipe. ${errorMessage(err)}`)
-      return null
+      toast.error(`Could not add the recipe. ${errorMessage(err)}`);
+      return null;
     }
-  }, [])
+  }, []);
 
   const update = useCallback(
     async (id: string, input: RecipeInput) => {
       try {
-        const saved = await updateRecipe(id, input)
-        const current = state.items.find((r) => r.id === id)
-        const recipe = { ...saved, avgRating: current?.avgRating ?? 0, ratingCount: current?.ratingCount ?? 0 }
-        dispatch({ type: 'updated', recipe })
-        toast.success('Recipe saved')
-        return recipe
+        const saved = await updateRecipe(id, input);
+        const current = state.items.find((r) => r.id === id);
+        const recipe = { ...saved, avgRating: current?.avgRating ?? 0, ratingCount: current?.ratingCount ?? 0 };
+        dispatch({ type: 'updated', recipe });
+        toast.success('Recipe saved');
+        return recipe;
       } catch (err) {
-        toast.error(`Could not save the recipe. ${errorMessage(err)}`)
-        return null
+        toast.error(`Could not save the recipe. ${errorMessage(err)}`);
+        return null;
       }
     },
     [state.items],
-  )
+  );
 
   const remove = useCallback(
     async (id: string) => {
-      const previous = state.items.find((r) => r.id === id)
-      dispatch({ type: 'removed', id })
+      const previous = state.items.find((r) => r.id === id);
+      dispatch({ type: 'removed', id });
       try {
-        await deleteRecipe(id)
-        toast.success('Recipe deleted')
-        return true
+        await deleteRecipe(id);
+        toast.success('Recipe deleted');
+        return true;
       } catch (err) {
-        if (previous) dispatch({ type: 'added', recipe: previous })
-        toast.error(`Could not delete the recipe. ${errorMessage(err)}`)
-        return false
+        if (previous) dispatch({ type: 'added', recipe: previous });
+        toast.error(`Could not delete the recipe. ${errorMessage(err)}`);
+        return false;
       }
     },
     [state.items],
-  )
+  );
 
-  const myRating = useCallback((id: string) => myRatings[id], [myRatings])
+  const myRating = useCallback((id: string) => myRatings[id], [myRatings]);
 
   const rate = useCallback(
     async (id: string, score: number) => {
-      const recipe = state.items.find((r) => r.id === id)
-      if (!recipe) return false
-      const previousScore = myRatings[id]
+      const recipe = state.items.find((r) => r.id === id);
+      if (!recipe) return false;
+      const previousScore = myRatings[id];
 
       // Optimistic average: replace this device's old score, or add a new one.
-      const total = recipe.avgRating * recipe.ratingCount - (previousScore ?? 0) + score
-      const count = recipe.ratingCount + (previousScore ? 0 : 1)
-      dispatch({ type: 'rated', id, avgRating: total / count, ratingCount: count })
-      setMyRatings((m) => ({ ...m, [id]: score }))
+      const total = recipe.avgRating * recipe.ratingCount - (previousScore ?? 0) + score;
+      const count = recipe.ratingCount + (previousScore ? 0 : 1);
+      dispatch({ type: 'rated', id, avgRating: total / count, ratingCount: count });
+      setMyRatings((m) => ({ ...m, [id]: score }));
 
       try {
-        await rateRecipe(id, getDeviceId(), score)
+        await rateRecipe(id, getDeviceId(), score);
       } catch {
-        dispatch({ type: 'rated', id, avgRating: recipe.avgRating, ratingCount: recipe.ratingCount })
+        dispatch({ type: 'rated', id, avgRating: recipe.avgRating, ratingCount: recipe.ratingCount });
         setMyRatings((m) => {
-          const next = { ...m }
-          if (previousScore) next[id] = previousScore
-          else delete next[id]
-          return next
-        })
-        return false
+          const next = { ...m };
+          if (previousScore) next[id] = previousScore;
+          else delete next[id];
+          return next;
+        });
+        return false;
       }
-      // Re-read the row so the average matches the server; keep the local value if this fails.
       fetchRecipe(id)
         .then((fresh) => dispatch({ type: 'updated', recipe: fresh }))
-        .catch(() => {})
-      return true
+        .catch(() => {});
+      return true;
     },
     [state.items, myRatings, setMyRatings],
-  )
+  );
 
   return (
     <RecipesContext.Provider value={{ ...state, reload, getRecipe, create, update, remove, rate, myRating }}>
       {children}
     </RecipesContext.Provider>
-  )
+  );
 }
 
 export function useRecipes(): RecipesValue {
-  const ctx = useContext(RecipesContext)
-  if (!ctx) throw new Error('useRecipes must be used inside <RecipesProvider>.')
-  return ctx
+  const ctx = useContext(RecipesContext);
+  if (!ctx) throw new Error('useRecipes must be used inside <RecipesProvider>.');
+  return ctx;
 }

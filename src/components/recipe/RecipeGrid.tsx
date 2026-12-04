@@ -1,7 +1,7 @@
 // Responsive grid of recipe cards (1/2/3/4 columns).
-import { RecipeCard } from './RecipeCard'
-import { GRID_CLASSES } from './Skeletons'
-import type { Recipe } from '@/lib/types'
+import { RecipeCard } from './RecipeCard';
+import { GRID_CLASSES } from './Skeletons';
+import type { Recipe } from '@/lib/types';
 
 export function RecipeGrid({ recipes }: { recipes: Recipe[] }) {
   return (
@@ -12,5 +12,5 @@ export function RecipeGrid({ recipes }: { recipes: Recipe[] }) {
         </li>
       ))}
     </ul>
-  )
+  );
 }

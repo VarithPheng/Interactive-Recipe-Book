@@ -1,8 +1,8 @@
 // Average rating and count, e.g. "4.5 (12)", or "No ratings yet".
-import { StarIcon } from 'lucide-react'
+import { StarIcon } from 'lucide-react';
 
 export function RatingSummary({ avg, count }: { avg: number; count: number }) {
-  if (count === 0) return <span className="text-muted-foreground">No ratings yet</span>
+  if (count === 0) return <span className="text-muted-foreground">No ratings yet</span>;
 
   return (
     <span className="inline-flex items-center gap-1">
@@ -15,5 +15,5 @@ export function RatingSummary({ avg, count }: { avg: number; count: number }) {
         Rated {avg.toFixed(1)} out of 5 from {count} {count === 1 ? 'rating' : 'ratings'}
       </span>
     </span>
-  )
+  );
 }

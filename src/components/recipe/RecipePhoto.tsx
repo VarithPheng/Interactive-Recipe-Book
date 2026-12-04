@@ -1,12 +1,12 @@
 // Recipe image with a neutral placeholder when there is no photo or it fails to load.
-import { useState } from 'react'
-import { UtensilsIcon } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { useState } from 'react';
+import { UtensilsIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-type Props = { src: string | null; alt: string; className?: string; eager?: boolean }
+type Props = { src: string | null; alt: string; className?: string; eager?: boolean };
 
 export function RecipePhoto({ src, alt, className, eager = false }: Props) {
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
     return (
@@ -14,7 +14,7 @@ export function RecipePhoto({ src, alt, className, eager = false }: Props) {
         <UtensilsIcon className="size-8" aria-hidden="true" />
         <span className="sr-only">No photo</span>
       </div>
-    )
+    );
   }
 
   return (
@@ -27,5 +27,5 @@ export function RecipePhoto({ src, alt, className, eager = false }: Props) {
       onError={() => setFailed(true)}
       className={cn('bg-muted object-cover', className)}
     />
-  )
+  );
 }

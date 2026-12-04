@@ -1,15 +1,15 @@
 // Grid card: photo, title, badges, prep time, rating and favorite heart. The whole card links to the detail page.
-import { Link } from 'react-router-dom'
-import { ClockIcon } from 'lucide-react'
-import { FavoriteButton } from './FavoriteButton'
-import { RatingSummary } from './RatingSummary'
-import { RecipeBadges } from './RecipeBadges'
-import { RecipePhoto } from './RecipePhoto'
-import { formatMinutes } from '@/lib/format'
-import type { Recipe } from '@/lib/types'
+import { Link } from 'react-router-dom';
+import { ClockIcon } from 'lucide-react';
+import { FavoriteButton } from './FavoriteButton';
+import { RatingSummary } from './RatingSummary';
+import { RecipeBadges } from './RecipeBadges';
+import { RecipePhoto } from './RecipePhoto';
+import { formatMinutes } from '@/lib/format';
+import type { Recipe } from '@/lib/types';
 
 export function RecipeCard({ recipe }: { recipe: Recipe }) {
-  const time = formatMinutes(recipe.prepMinutes)
+  const time = formatMinutes(recipe.prepMinutes);
 
   return (
     <article className="relative flex w-full flex-col overflow-hidden rounded-lg border border-border bg-card focus-within:ring-3 focus-within:ring-ring/50">
@@ -36,5 +36,5 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
         </div>
       </div>
     </article>
-  )
+  );
 }

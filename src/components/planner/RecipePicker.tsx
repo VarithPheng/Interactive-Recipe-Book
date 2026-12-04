@@ -1,67 +1,62 @@
-// Searchable recipe picker for one day of the meal plan. The button opens a box with a search field:
-// typing filters recipes by title or category; pick with the mouse, or with the arrow keys and Enter.
-// Follows the ARIA combobox pattern: the field controls the list and points at the highlighted option,
-// so focus stays in the field while screen readers announce the option.
-import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react'
-import { PlusIcon, SearchIcon } from 'lucide-react'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { RecipePhoto } from '@/components/recipe/RecipePhoto'
-import { formatMinutes } from '@/lib/format'
-import type { Recipe } from '@/lib/types'
-import { cn } from '@/lib/utils'
+// Searchable recipe picker (ARIA combobox): type to filter, arrows + Enter to pick, Escape or Tab to close.
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { PlusIcon, SearchIcon } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { RecipePhoto } from '@/components/recipe/RecipePhoto';
+import { formatMinutes } from '@/lib/format';
+import type { Recipe } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 type Props = {
-  recipes: Recipe[] // sorted by title
-  dayName: string
-  onPick: (recipe: Recipe) => void
-}
+  recipes: Recipe[];
+  dayName: string;
+  onPick: (recipe: Recipe) => void;
+};
 
 export function RecipePicker({ recipes, dayName, onPick }: Props) {
-  const [open, setOpen] = useState(false)
-  const [query, setQuery] = useState('')
-  const [active, setActive] = useState(0)
-  const listId = useId()
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const listId = useId();
 
   const matches = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return recipes
-    return recipes.filter((r) => r.title.toLowerCase().includes(q) || r.category.toLowerCase().includes(q))
-  }, [recipes, query])
+    const q = query.trim().toLowerCase();
+    if (!q) return recipes;
+    return recipes.filter((r) => r.title.toLowerCase().includes(q) || r.category.toLowerCase().includes(q));
+  }, [recipes, query]);
 
-  const activeId = matches[active] ? `${listId}-${matches[active].id}` : undefined
+  const activeId = matches[active] ? `${listId}-${matches[active].id}` : undefined;
 
-  // Keep the highlighted option in view while moving through a long list with the arrow keys.
   useEffect(() => {
-    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
-  }, [activeId])
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
+  }, [activeId]);
 
   function changeOpen(next: boolean) {
-    setOpen(next)
+    setOpen(next);
     if (!next) {
-      setQuery('')
-      setActive(0)
+      setQuery('');
+      setActive(0);
     }
   }
 
   function pick(recipe: Recipe) {
-    onPick(recipe)
-    changeOpen(false)
+    onPick(recipe);
+    changeOpen(false);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      setActive((i) => Math.min(i + 1, matches.length - 1))
+      e.preventDefault();
+      setActive((i) => Math.min(i + 1, matches.length - 1));
     } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      setActive((i) => Math.max(i - 1, 0))
+      e.preventDefault();
+      setActive((i) => Math.max(i - 1, 0));
     } else if (e.key === 'Enter') {
-      e.preventDefault()
-      if (matches[active]) pick(matches[active])
+      e.preventDefault();
+      if (matches[active]) pick(matches[active]);
     } else if (e.key === 'Tab') {
-      // Leave the picker like Escape does: close it and put focus back on its button.
-      e.preventDefault()
-      changeOpen(false)
+      e.preventDefault();
+      changeOpen(false);
     }
   }
 
@@ -93,8 +88,8 @@ export function RecipePicker({ recipes, dayName, onPick }: Props) {
             autoComplete="off"
             value={query}
             onChange={(e) => {
-              setQuery(e.target.value)
-              setActive(0)
+              setQuery(e.target.value);
+              setActive(0);
             }}
             onKeyDown={onKeyDown}
             className="h-10 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
@@ -103,7 +98,7 @@ export function RecipePicker({ recipes, dayName, onPick }: Props) {
 
         <ul id={listId} role="listbox" aria-label="Recipes" className="max-h-72 overflow-y-auto p-1">
           {matches.map((recipe, i) => {
-            const time = formatMinutes(recipe.prepMinutes)
+            const time = formatMinutes(recipe.prepMinutes);
             return (
               <li
                 key={recipe.id}
@@ -126,7 +121,7 @@ export function RecipePicker({ recipes, dayName, onPick }: Props) {
                   </span>
                 </span>
               </li>
-            )
+            );
           })}
         </ul>
         {matches.length === 0 && (
@@ -136,5 +131,5 @@ export function RecipePicker({ recipes, dayName, onPick }: Props) {
         )}
       </PopoverContent>
     </Popover>
-  )
+  );
 }

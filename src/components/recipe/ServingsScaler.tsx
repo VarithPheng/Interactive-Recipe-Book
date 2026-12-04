@@ -1,14 +1,14 @@
 // Minus/plus control for the number of servings (1 to 100).
-import { MinusIcon, PlusIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { MinusIcon, PlusIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
-type Props = { value: number; onChange: (n: number) => void }
+type Props = { value: number; onChange: (n: number) => void };
 
-const MIN = 1
-const MAX = 100
+const MIN = 1;
+const MAX = 100;
 
 export function ServingsScaler({ value, onChange }: Props) {
-  const set = (n: number) => onChange(Math.min(MAX, Math.max(MIN, n)))
+  const set = (n: number) => onChange(Math.min(MAX, Math.max(MIN, n)));
 
   return (
     <div className="inline-flex items-center gap-2">
@@ -43,5 +43,5 @@ export function ServingsScaler({ value, onChange }: Props) {
         </Button>
       </div>
     </div>
-  )
+  );
 }

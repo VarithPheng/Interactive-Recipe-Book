@@ -1,51 +1,47 @@
-// Browse all recipes. Filters live in the URL (?q=&category=&ing=&staff=1&sort=), so Back from a recipe,
-// a refresh or a shared link keeps them. The visible list is derived from them with useMemo.
-import { useEffect, useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
-import { FilterBar } from '@/components/recipe/FilterBar'
-import { LoadError } from '@/components/recipe/LoadError'
-import { RecipeGrid } from '@/components/recipe/RecipeGrid'
-import { RecipeGridSkeleton } from '@/components/recipe/Skeletons'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useRecipes } from '@/context/RecipesContext'
-import { useDebounce } from '@/hooks/useDebounce'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { filterAndSort, parseCategory, parseSort } from '@/lib/filters'
-import { loadDetailPage } from '@/lib/pages'
+// Browse page. Filters live in the URL (?q=&category=&ing=&sort=) so Back, refresh and shared links keep them.
+import { useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { FilterBar } from '@/components/recipe/FilterBar';
+import { LoadError } from '@/components/recipe/LoadError';
+import { RecipeGrid } from '@/components/recipe/RecipeGrid';
+import { RecipeGridSkeleton } from '@/components/recipe/Skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useRecipes } from '@/context/RecipesContext';
+import { useDebounce } from '@/hooks/useDebounce';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { filterAndSort, parseCategory, parseSort } from '@/lib/filters';
+import { loadDetailPage } from '@/lib/pages';
 
 export function BrowsePage() {
-  const { items, status, error, reload } = useRecipes()
+  const { items, status, error, reload } = useRecipes();
 
-  const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
-  const category = parseCategory(params.get('category'))
-  const ingredients = params.getAll('ing')
-  const ingredientsKey = ingredients.join('|') // stable value for useMemo, since getAll returns a new array
-  const featuredOnly = params.get('staff') === '1'
-  const sort = parseSort(params.get('sort'))
-  const debouncedQuery = useDebounce(query, 300)
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const category = parseCategory(params.get('category'));
+  const ingredients = params.getAll('ing');
+  const ingredientsKey = ingredients.join('|'); // stable value for useMemo, since getAll returns a new array
+  const sort = parseSort(params.get('sort'));
+  const debouncedQuery = useDebounce(query, 300);
 
-  // Write one filter to the URL; default values are left out to keep the URL short.
   // replace: true, so Back leaves the page instead of undoing filters one by one.
   function setParam(key: string, value: string | string[] | null) {
     setParams(
       (prev) => {
-        const next = new URLSearchParams(prev)
-        next.delete(key)
-        for (const v of Array.isArray(value) ? value : value ? [value] : []) next.append(key, v)
-        return next
+        const next = new URLSearchParams(prev);
+        next.delete(key);
+        for (const v of Array.isArray(value) ? value : value ? [value] : []) next.append(key, v);
+        return next;
       },
       { replace: true },
-    )
+    );
   }
 
-  useDocumentTitle('Recipes')
+  useDocumentTitle('Recipes');
 
-  // Once the grid is on screen, fetch the recipe page's code so opening a recipe is instant.
   useEffect(() => {
-    if (status === 'success') void loadDetailPage()
-  }, [status])
+    if (status === 'success') void loadDetailPage();
+  }, [status]);
 
   const visible = useMemo(
     () =>
@@ -53,20 +49,18 @@ export function BrowsePage() {
         query: debouncedQuery,
         category,
         ingredients: ingredientsKey ? ingredientsKey.split('|') : [],
-        featuredOnly,
         sort,
       }),
-    [items, debouncedQuery, category, ingredientsKey, featuredOnly, sort],
-  )
+    [items, debouncedQuery, category, ingredientsKey, sort],
+  );
 
-  // Every distinct ingredient across all recipes, for the ingredient picker.
-  const ingredientOptions = useMemo(() => [...new Set(items.flatMap((r) => r.ingredientNames))].sort(), [items])
+  const ingredientOptions = useMemo(() => [...new Set(items.flatMap((r) => r.ingredientNames))].sort(), [items]);
 
-  const filtersActive = query !== '' || category !== 'All' || ingredients.length > 0 || featuredOnly
+  const filtersActive = query !== '' || category !== 'All' || ingredients.length > 0;
 
   function clearFilters() {
     // Keeps the sort order; it isn't a filter.
-    setParams((prev) => (prev.get('sort') ? new URLSearchParams({ sort: prev.get('sort')! }) : {}), { replace: true })
+    setParams((prev) => (prev.get('sort') ? new URLSearchParams({ sort: prev.get('sort')! }) : {}), { replace: true });
   }
 
   return (
@@ -81,8 +75,6 @@ export function BrowsePage() {
           onCategoryChange={(c) => setParam('category', c === 'All' ? null : c)}
           sort={sort}
           onSortChange={(v) => setParam('sort', v === 'newest' ? null : v)}
-          featuredOnly={featuredOnly}
-          onFeaturedOnlyChange={(on) => setParam('staff', on ? '1' : null)}
           ingredientOptions={ingredientOptions}
           ingredients={ingredients}
           onIngredientsChange={(names) => setParam('ing', names)}
@@ -92,7 +84,6 @@ export function BrowsePage() {
       <div className="mt-8">
         {status === 'loading' && (
           <>
-            {/* Same height as the results row below, so the grid doesn't move when data arrives. */}
             <div className="mb-4 flex min-h-7 items-center">
               <Skeleton className="h-5 w-20" />
             </div>
@@ -131,5 +122,5 @@ export function BrowsePage() {
         )}
       </div>
     </section>
-  )
+  );
 }

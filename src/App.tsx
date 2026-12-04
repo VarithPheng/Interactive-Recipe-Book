@@ -1,16 +1,14 @@
-// Route table. All pages render inside Layout (navbar + <Outlet/>).
-// Browse loads with the app; other pages are split into their own chunks and loaded on first visit,
-// showing a skeleton of the same layout while their code downloads.
-import { lazy, Suspense, type ReactNode } from 'react'
-import { Route, Routes } from 'react-router-dom'
-import { Layout } from '@/components/layout/Layout'
+// Routes. Browse ships with the app; the other pages are lazy-loaded with a matching skeleton.
+import { lazy, Suspense, type ReactNode } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import { Layout } from '@/components/layout/Layout';
 import {
   DetailSkeleton,
   FavoritesSkeleton,
   FormSkeleton,
   MealPlanSkeleton,
   ShoppingListSkeleton,
-} from '@/components/recipe/Skeletons'
+} from '@/components/recipe/Skeletons';
 import {
   loadDetailPage,
   loadFavoritesPage,
@@ -18,18 +16,18 @@ import {
   loadMealPlanPage,
   loadNotFoundPage,
   loadShoppingListPage,
-} from '@/lib/pages'
-import { BrowsePage } from '@/pages/BrowsePage'
+} from '@/lib/pages';
+import { BrowsePage } from '@/pages/BrowsePage';
 
-const RecipeDetailPage = lazy(() => loadDetailPage().then((m) => ({ default: m.RecipeDetailPage })))
-const RecipeFormPage = lazy(() => loadFormPage().then((m) => ({ default: m.RecipeFormPage })))
-const FavoritesPage = lazy(() => loadFavoritesPage().then((m) => ({ default: m.FavoritesPage })))
-const ShoppingListPage = lazy(() => loadShoppingListPage().then((m) => ({ default: m.ShoppingListPage })))
-const MealPlanPage = lazy(() => loadMealPlanPage().then((m) => ({ default: m.MealPlanPage })))
-const NotFoundPage = lazy(() => loadNotFoundPage().then((m) => ({ default: m.NotFoundPage })))
+const RecipeDetailPage = lazy(() => loadDetailPage().then((m) => ({ default: m.RecipeDetailPage })));
+const RecipeFormPage = lazy(() => loadFormPage().then((m) => ({ default: m.RecipeFormPage })));
+const FavoritesPage = lazy(() => loadFavoritesPage().then((m) => ({ default: m.FavoritesPage })));
+const ShoppingListPage = lazy(() => loadShoppingListPage().then((m) => ({ default: m.ShoppingListPage })));
+const MealPlanPage = lazy(() => loadMealPlanPage().then((m) => ({ default: m.MealPlanPage })));
+const NotFoundPage = lazy(() => loadNotFoundPage().then((m) => ({ default: m.NotFoundPage })));
 
 function Lazy({ fallback, children }: { fallback: ReactNode; children: ReactNode }) {
-  return <Suspense fallback={fallback}>{children}</Suspense>
+  return <Suspense fallback={fallback}>{children}</Suspense>;
 }
 
 export function App() {
@@ -95,5 +93,5 @@ export function App() {
         />
       </Route>
     </Routes>
-  )
+  );
 }

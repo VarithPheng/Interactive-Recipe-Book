@@ -1,11 +1,10 @@
-// Loading placeholders that copy each page's real layout, so nothing shifts when content arrives.
-// Used both while a page's code downloads (Suspense) and while its data loads.
-import { Skeleton } from '@/components/ui/skeleton'
-import { PHOTO_HINT } from '@/lib/image'
+// Loading placeholders that mirror each page's layout, so nothing shifts when content arrives.
+import { Skeleton } from '@/components/ui/skeleton';
+import { PHOTO_HINT } from '@/lib/image';
 
-export const GRID_CLASSES = 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+export const GRID_CLASSES = 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 
-const heading = 'font-heading text-3xl font-semibold tracking-tight'
+const heading = 'font-heading text-3xl font-semibold tracking-tight';
 
 function CardSkeleton() {
   return (
@@ -20,7 +19,7 @@ function CardSkeleton() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 export function RecipeGridSkeleton({ count = 8 }: { count?: number }) {
@@ -30,10 +29,9 @@ export function RecipeGridSkeleton({ count = 8 }: { count?: number }) {
         <CardSkeleton key={i} />
       ))}
     </div>
-  )
+  );
 }
 
-// Favorites page: the heading is static, so render it for real and skeleton only the grid.
 export function FavoritesSkeleton() {
   return (
     <section>
@@ -43,7 +41,7 @@ export function FavoritesSkeleton() {
         <RecipeGridSkeleton count={4} />
       </div>
     </section>
-  )
+  );
 }
 
 export function DetailSkeleton() {
@@ -56,7 +54,6 @@ export function DetailSkeleton() {
         <div className="flex flex-col gap-4">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-11 w-3/4" />
-          {/* Description: usually two lines on a phone, one beside the photo on desktop. */}
           <div>
             <Skeleton className="h-7 w-full" />
             <Skeleton className="mt-0 h-7 w-2/3 sm:hidden" />
@@ -66,13 +63,11 @@ export function DetailSkeleton() {
             <Skeleton className="h-8 w-20" />
             <Skeleton className="h-8 w-28" />
           </div>
-          {/* Rating: heading, stars, status line. */}
           <div className="border-t border-border pt-4">
             <Skeleton className="h-5 w-28" />
             <Skeleton className="h-9 w-44" />
             <Skeleton className="mt-1 h-5 w-32" />
           </div>
-          {/* Shopping list: heading, one line of text, button. */}
           <div className="border-t border-border pt-4">
             <Skeleton className="h-5 w-24" />
             <Skeleton className="mt-1 mb-3 h-5 w-52" />
@@ -112,7 +107,7 @@ export function DetailSkeleton() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 function FieldSkeleton({ tall = false }: { tall?: boolean }) {
@@ -121,7 +116,7 @@ function FieldSkeleton({ tall = false }: { tall?: boolean }) {
       <Skeleton className="mb-1 h-5 w-24" />
       <Skeleton className={tall ? 'h-16 w-full' : 'h-8 w-full'} />
     </div>
-  )
+  );
 }
 
 export function FormSkeleton({ title }: { title?: string }) {
@@ -151,7 +146,6 @@ export function FormSkeleton({ title }: { title?: string }) {
             </div>
           </div>
         </div>
-        {/* Ingredients: heading, column labels (from sm), one row, "Add ingredient". */}
         <div>
           <Skeleton className="h-8 w-36" />
           <Skeleton className="mt-1 hidden h-4 w-full sm:block" />
@@ -160,23 +154,20 @@ export function FormSkeleton({ title }: { title?: string }) {
         </div>
       </div>
     </section>
-  )
+  );
 }
 
-// Shopping list is read from this device, so only its code can be loading: show the static heading.
 export function ShoppingListSkeleton() {
   return (
     <section>
       <h1 className={heading}>Shopping list</h1>
       <p className="mt-2 text-muted-foreground">Saved on this device. Add ingredients from any recipe page.</p>
     </section>
-  )
+  );
 }
 
-// The week list: one row per day, divided by lines. Shared with the page so the skeleton has the same frame.
-export const PLANNER_LIST_CLASSES = 'mt-6 divide-y divide-border overflow-hidden rounded-lg border border-border'
+export const PLANNER_LIST_CLASSES = 'mt-6 divide-y divide-border overflow-hidden rounded-lg border border-border';
 
-// Meal planner: static heading and intro, then toolbar and seven day cards while the recipes load.
 export function MealPlanSkeleton() {
   return (
     <section aria-busy="true" aria-label="Loading meal plan">
@@ -199,5 +190,5 @@ export function MealPlanSkeleton() {
         ))}
       </ol>
     </section>
-  )
+  );
 }

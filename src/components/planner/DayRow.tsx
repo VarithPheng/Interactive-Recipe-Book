@@ -1,38 +1,35 @@
-// One day of the meal plan as a row of the week list: day name, its planned meals, and a small "+" that opens the
-// recipe search. Desktop: day | meals | +. Phones: the day name and "+" share the first line, meals go below.
-// An empty day is just its name and the "+", so empty days don't repeat any text. It only displays; every change goes back to the page through the on* callbacks.
-// A day with meals can be collapsed to one line ("3 meals planned"): the day name is the toggle, and while
-// collapsed the whole row is clickable, so a finished week fits on one screen.
-import { Link } from 'react-router-dom'
-import { ChevronDownIcon, MinusIcon, PlusIcon, XIcon } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { RecipePhoto } from '@/components/recipe/RecipePhoto'
-import { RecipePicker } from './RecipePicker'
-import { formatMinutes } from '@/lib/format'
-import { DAYS, describeDay, type DayIndex, type PlannedRecipe } from '@/lib/meal-plan'
-import type { Recipe } from '@/lib/types'
-import { cn } from '@/lib/utils'
+// One day in the meal plan: its meals (servings, remove) and a "+" that opens the recipe search.
+// A day with meals can be collapsed to one line.
+import { Link } from 'react-router-dom';
+import { ChevronDownIcon, MinusIcon, PlusIcon, XIcon } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { RecipePhoto } from '@/components/recipe/RecipePhoto';
+import { RecipePicker } from './RecipePicker';
+import { formatMinutes } from '@/lib/format';
+import { DAYS, describeDay, type DayIndex, type PlannedRecipe } from '@/lib/meal-plan';
+import type { Recipe } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 type Props = {
-  day: DayIndex
-  entries: PlannedRecipe[]
-  recipes: Recipe[] // every recipe, sorted by title, for the add picker
-  isToday: boolean
-  collapsed: boolean // only honoured when the day has meals
-  onToggle: () => void
-  onAdd: (recipe: Recipe) => void
-  onServings: (entry: PlannedRecipe, servings: number) => void
-  onRemove: (entry: PlannedRecipe) => void
-}
+  day: DayIndex;
+  entries: PlannedRecipe[];
+  recipes: Recipe[];
+  isToday: boolean;
+  collapsed: boolean; // only honoured when the day has meals
+  onToggle: () => void;
+  onAdd: (recipe: Recipe) => void;
+  onServings: (entry: PlannedRecipe, servings: number) => void;
+  onRemove: (entry: PlannedRecipe) => void;
+};
 
 export function DayRow({ day, entries, recipes, isToday, collapsed, onToggle, onAdd, onServings, onRemove }: Props) {
-  const name = DAYS[day]
-  const details = describeDay(entries)
-  const canCollapse = entries.length > 0
-  const isCollapsed = canCollapse && collapsed
-  const contentId = `day-${day}-meals`
-  const count = `${entries.length} ${entries.length === 1 ? 'meal' : 'meals'} planned`
+  const name = DAYS[day];
+  const details = describeDay(entries);
+  const canCollapse = entries.length > 0;
+  const isCollapsed = canCollapse && collapsed;
+  const contentId = `day-${day}-meals`;
+  const count = `${entries.length} ${entries.length === 1 ? 'meal' : 'meals'} planned`;
 
   return (
     <li
@@ -105,14 +102,14 @@ export function DayRow({ day, entries, recipes, isToday, collapsed, onToggle, on
         </div>
       )}
     </li>
-  )
+  );
 }
 
-type ItemProps = { entry: PlannedRecipe; day: string; onServings: (n: number) => void; onRemove: () => void }
+type ItemProps = { entry: PlannedRecipe; day: string; onServings: (n: number) => void; onRemove: () => void };
 
 function MealItem({ entry: { meal, recipe }, day, onServings, onRemove }: ItemProps) {
-  const time = formatMinutes(recipe.prepMinutes)
-  const set = (n: number) => onServings(Math.min(100, Math.max(1, n)))
+  const time = formatMinutes(recipe.prepMinutes);
+  const set = (n: number) => onServings(Math.min(100, Math.max(1, n)));
 
   return (
     <li className="flex gap-3 rounded-md border border-border bg-card p-2">
@@ -173,5 +170,5 @@ function MealItem({ entry: { meal, recipe }, day, onServings, onRemove }: ItemPr
         </div>
       </div>
     </li>
-  )
+  );
 }
