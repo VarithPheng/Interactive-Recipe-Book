@@ -42,6 +42,7 @@ The app has no login, so the database itself decides what the public key may cha
 ```
 api/upload.ts            Vercel function: presigned R2 upload URL
 supabase/                SQL: schema, policies and seed data
+.github/workflows/       keepalive.yml: pings Supabase twice a week so the free project doesn't pause
 src/
   App.tsx, main.tsx      Routes and providers
   pages/                 Browse, RecipeDetail, RecipeForm, Favorites, MealPlan, ShoppingList, NotFound
