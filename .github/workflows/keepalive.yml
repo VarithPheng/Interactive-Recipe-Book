@@ -1,0 +1,21 @@
+# Pings Supabase twice a week so the free project is not paused for inactivity (it pauses after 7 idle days).
+# Needs two repository secrets: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '0 3 * * 1,4' # Monday and Thursday, 03:00 UTC
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one recipe id
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/recipes?select=id&limit=1"
