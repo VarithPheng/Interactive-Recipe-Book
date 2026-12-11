@@ -16,6 +16,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Add the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY repository secrets."
+            exit 1
+          fi
           curl --fail --silent --show-error --max-time 30 \
             -H "apikey: $SUPABASE_KEY" \
             "$SUPABASE_URL/rest/v1/recipes?select=id&limit=1"
